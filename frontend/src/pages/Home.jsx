@@ -117,27 +117,29 @@ export default function Home() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-12">
       {/* Hero / welcome */}
-      <section className="flex flex-col items-center gap-4 rounded-2xl bg-gradient-to-b from-indigo-50 to-white px-6 py-16 text-center">
-        <span className="rounded-full bg-indigo-100 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-indigo-700">
+      <section className="relative flex flex-col items-center gap-4 overflow-hidden rounded-2xl bg-gradient-to-br from-blue-950 via-blue-900 to-blue-800 px-6 py-20 text-center shadow-xl">
+        <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-amber-400/10 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-20 -left-10 h-56 w-56 rounded-full bg-blue-400/10 blur-3xl" />
+        <span className="relative rounded-full bg-amber-400/15 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-amber-300 ring-1 ring-amber-400/30">
           Student Portal
         </span>
-        <h1 className="text-3xl font-semibold text-slate-900 sm:text-4xl">
+        <h1 className="relative text-3xl font-semibold text-white sm:text-4xl">
           Bootcamp Learning Management Platform
         </h1>
-        <p className="max-w-xl text-slate-600">
+        <p className="relative max-w-xl text-blue-100">
           Your digital companion for the bootcamp — study material,
           announcements, and quizzes all in one place.
         </p>
-        <div className="mt-2 flex gap-3">
+        <div className="relative mt-2 flex gap-3">
           <Link
             to="/login"
-            className="rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-indigo-700"
+            className="rounded-lg bg-amber-400 px-5 py-2.5 text-sm font-semibold text-blue-950 shadow-sm hover:bg-amber-300"
           >
             Student Login
           </Link>
           <Link
             to="/register"
-            className="rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+            className="rounded-lg border border-white/20 bg-white/10 px-5 py-2.5 text-sm font-medium text-white backdrop-blur hover:bg-white/20"
           >
             Register
           </Link>
@@ -214,8 +216,8 @@ export default function Home() {
         </section>
       </div>
 
-      <section className="mt-10 rounded-xl border border-slate-200 bg-white p-6 text-center">
-        <h2 className="text-lg font-semibold text-slate-900">
+      <section className="mt-10 rounded-2xl border border-blue-100 bg-gradient-to-r from-blue-50 to-amber-50/40 p-6 text-center shadow-sm">
+        <h2 className="text-lg font-semibold text-blue-950">
           Faculty member?
         </h2>
         <p className="mt-1 text-sm text-slate-600">
@@ -224,7 +226,7 @@ export default function Home() {
         </p>
         <Link
           to="/faculty/register"
-          className="mt-4 inline-block rounded-lg border border-slate-300 px-5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+          className="mt-4 inline-block rounded-lg border border-blue-900 px-5 py-2 text-sm font-medium text-blue-900 hover:bg-blue-900 hover:text-white"
         >
           Faculty Registration
         </Link>

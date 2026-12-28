@@ -20,10 +20,8 @@ export function ToastProvider({ children }) {
         {toasts.map((t) => (
           <div
             key={t.id}
-            className={`rounded-lg px-4 py-3 text-sm font-medium shadow-lg ${
-              t.type === "error"
-                ? "bg-red-600 text-white"
-                : "bg-slate-900 text-white"
+            className={`rounded-xl border-l-4 bg-white px-4 py-3 text-sm font-medium text-slate-800 shadow-xl ring-1 ring-black/5 ${
+              t.type === "error" ? "border-red-500" : "border-emerald-500"
             }`}
           >
             {t.message}

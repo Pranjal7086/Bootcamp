@@ -7,7 +7,7 @@ import { NavLink } from "react-router-dom";
 export default function Sidebar({ items, title }) {
   return (
     <aside className="hidden w-60 shrink-0 border-r border-slate-200 bg-white md:block">
-      <div className="px-5 py-5 text-sm font-semibold uppercase tracking-wide text-slate-400">
+      <div className="px-5 py-5 text-xs font-semibold uppercase tracking-widest text-slate-400">
         {title}
       </div>
       <nav className="flex flex-col gap-1 px-3">
@@ -17,10 +17,10 @@ export default function Sidebar({ items, title }) {
             to={item.to}
             end
             className={({ isActive }) =>
-              `rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+              `rounded-lg px-3 py-2.5 text-sm font-medium transition-all ${
                 isActive
-                  ? "bg-indigo-50 text-indigo-700"
-                  : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                  ? "bg-indigo-600 text-white shadow-sm"
+                  : "text-slate-600 hover:bg-indigo-50 hover:text-indigo-700"
               }`
             }
           >

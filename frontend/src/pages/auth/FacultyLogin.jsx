@@ -56,14 +56,14 @@ export default function FacultyLogin() {
         <button
           type="submit"
           disabled={submitting}
-          className="w-full rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-60"
+          className="w-full rounded-lg bg-blue-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-800 disabled:opacity-60"
         >
           {submitting ? "Logging in..." : "Log in"}
         </button>
       </form>
       <p className="mt-4 text-center text-sm text-slate-500">
         Not registered yet?{" "}
-        <Link to="/faculty/register" className="text-indigo-600 hover:underline">
+        <Link to="/faculty/register" className="text-blue-800 hover:underline">
           Apply for a faculty account
         </Link>
       </p>

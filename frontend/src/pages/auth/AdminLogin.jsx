@@ -56,7 +56,7 @@ export default function AdminLogin() {
         <button
           type="submit"
           disabled={submitting}
-          className="w-full rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-60"
+          className="w-full rounded-lg bg-amber-500 px-4 py-2.5 text-sm font-semibold text-blue-950 hover:bg-amber-400 disabled:opacity-60"
         >
           {submitting ? "Logging in..." : "Log in"}
         </button>
