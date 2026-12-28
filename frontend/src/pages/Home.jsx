@@ -11,42 +11,42 @@ const SCHEDULE = [
     title: "Confidence & the Learning Loop",
     detail: "Building speaking confidence and a daily practice habit.",
     icon: "spark",
-    color: "from-indigo-500 to-indigo-400",
+    color: "from-blue-900 to-blue-700",
   },
   {
     label: "Session 2",
     title: "Grammar I",
     detail: "Verb forms, helping verbs, modals, and connectors.",
     icon: "book",
-    color: "from-sky-500 to-sky-400",
+    color: "from-blue-900 to-blue-700",
   },
   {
     label: "Session 3",
     title: "Grammar II",
     detail: "All 12 tenses, plus active and passive voice.",
     icon: "book",
-    color: "from-teal-500 to-teal-400",
+    color: "from-blue-900 to-blue-700",
   },
   {
     label: "Session 4",
     title: "Conversational Fluency",
     detail: "Collocations and the 3-2-1 speaking technique.",
     icon: "chat",
-    color: "from-violet-500 to-violet-400",
+    color: "from-blue-900 to-blue-700",
   },
   {
     label: "Session 5",
     title: "Professional Speaking",
     detail: "PREP and STAR frameworks for interviews and intros.",
     icon: "briefcase",
-    color: "from-rose-500 to-rose-400",
+    color: "from-blue-900 to-blue-700",
   },
   {
     label: "Special Session",
     title: "Pronunciation",
     detail: "The schwa sound, American English, and professional vocabulary.",
     icon: "mic",
-    color: "from-amber-500 to-amber-400",
+    color: "from-amber-500 to-yellow-400",
   },
 ];
 
@@ -146,15 +146,16 @@ export default function Home() {
 
       <div className="mt-10 grid gap-6 md:grid-cols-5">
         {/* Schedule — clean vertical timeline */}
-        <section className="relative overflow-hidden rounded-2xl border border-slate-200 bg-gradient-to-b from-white to-slate-50/60 p-6 shadow-sm md:col-span-3">
-          <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-indigo-100/50 blur-2xl" />
-          <h2 className="text-lg font-semibold text-slate-900">
+        <section className="relative overflow-hidden rounded-2xl border border-blue-100 bg-gradient-to-b from-white to-blue-50/50 p-6 shadow-sm md:col-span-3">
+          <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-blue-900/10 blur-2xl" />
+          <div className="pointer-events-none absolute -bottom-10 -left-6 h-32 w-32 rounded-full bg-amber-300/20 blur-2xl" />
+          <h2 className="text-lg font-semibold text-blue-950">
             Bootcamp Schedule
           </h2>
           <p className="mt-1 mb-7 text-sm text-slate-500">
             What you'll learn, session by session.
           </p>
-          <ol className="relative ml-3 space-y-6 border-l-2 border-dashed border-indigo-200 pl-8">
+          <ol className="relative ml-3 space-y-6 border-l-2 border-dashed border-blue-300 pl-8">
             {SCHEDULE.map((item, idx) => (
               <li key={item.label} className="group relative">
                 <span
@@ -163,7 +164,13 @@ export default function Home() {
                   <SessionIcon name={item.icon} />
                 </span>
                 <div className="rounded-xl px-3 py-2 transition-colors duration-200 group-hover:bg-white group-hover:shadow-sm">
-                  <p className="text-[0.7rem] font-semibold uppercase tracking-wider text-indigo-500">
+                  <p
+                    className={`text-[0.7rem] font-semibold uppercase tracking-wider ${
+                      idx === SCHEDULE.length - 1
+                        ? "text-amber-600"
+                        : "text-blue-800"
+                    }`}
+                  >
                     {item.label}
                   </p>
                   <p className="mt-0.5 text-sm font-semibold text-slate-900">
