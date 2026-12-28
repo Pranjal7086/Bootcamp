@@ -1,5 +1,6 @@
 import Quiz from "../models/Quiz.js";
 import QuizResult from "../models/QuizResult.js";
+import { gradeQuiz } from "../utils/gradeQuiz.js";
 
 // GET /api/quizzes
 // Students only ever see published quizzes; faculty see their own
@@ -115,38 +116,10 @@ export async function submitQuiz(req, res) {
     return res.status(409).json({ message: "You've already attempted this quiz" });
   }
 
-  const submitted = req.body.answers || [];
-  const byId = new Map(submitted.map((a) => [String(a.questionId), a.response]));
-
-  let score = 0;
-  let totalPoints = 0;
-  const answers = quiz.questions.map((q) => {
-    totalPoints += q.points || 1;
-    const response = byId.get(String(q._id));
-    let isCorrect = false;
-
-    if (q.type === "mcq" || q.type === "fill_blank") {
-      isCorrect =
-        typeof response === "string" &&
-        response.trim().toLowerCase() === (q.correctAnswer || "").trim().toLowerCase();
-    } else if (q.type === "matching") {
-      // response expected as [{ prompt, answer }]
-      isCorrect =
-        Array.isArray(response) &&
-        response.length === q.pairs.length &&
-        q.pairs.every((pair) =>
-          response.some(
-            (r) =>
-              r.prompt === pair.prompt &&
-              String(r.answer).trim().toLowerCase() ===
-                pair.answer.trim().toLowerCase()
-          )
-        );
-    }
-
-    if (isCorrect) score += q.points || 1;
-    return { question: q._id, response, isCorrect };
-  });
+  const { answers, score, totalPoints } = gradeQuiz(
+    quiz.questions,
+    req.body.answers
+  );
 
   const result = await QuizResult.create({
     quiz: quiz._id,
