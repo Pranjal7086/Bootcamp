@@ -1,16 +1,25 @@
 import { Router } from "express";
 import healthRoutes from "./health.routes.js";
+import materialRoutes from "./material.routes.js";
+import quizRoutes from "./quiz.routes.js";
+import resultRoutes from "./result.routes.js";
+import announcementRoutes from "./announcement.routes.js";
+import adminRoutes from "./admin.routes.js";
+import facultyRoutes from "./faculty.routes.js";
+import studentRoutes from "./student.routes.js";
 
 const router = Router();
 
 router.use("/health", healthRoutes);
+router.use("/materials", materialRoutes);
+router.use("/quizzes", quizRoutes);
+router.use("/results", resultRoutes);
+router.use("/announcements", announcementRoutes);
+router.use("/admin", adminRoutes);
+router.use("/faculty", facultyRoutes);
+router.use("/student", studentRoutes);
 
-// Mounted in later phases:
-// router.use("/auth", authRoutes);              // Phase 3
-// router.use("/materials", materialRoutes);      // Phase 4
-// router.use("/quizzes", quizRoutes);            // Phase 4
-// router.use("/results", resultRoutes);          // Phase 4
-// router.use("/announcements", announcementRoutes); // Phase 4
-// router.use("/admin", adminRoutes);             // Phase 3 (faculty approvals, codes)
+// Mounted in Phase 3:
+// router.use("/auth", authRoutes);
 
 export default router;
