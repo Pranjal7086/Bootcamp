@@ -10,33 +10,98 @@ const SCHEDULE = [
     label: "Session 1",
     title: "Confidence & the Learning Loop",
     detail: "Building speaking confidence and a daily practice habit.",
+    icon: "spark",
+    color: "from-indigo-500 to-indigo-400",
   },
   {
     label: "Session 2",
     title: "Grammar I",
     detail: "Verb forms, helping verbs, modals, and connectors.",
+    icon: "book",
+    color: "from-sky-500 to-sky-400",
   },
   {
     label: "Session 3",
     title: "Grammar II",
     detail: "All 12 tenses, plus active and passive voice.",
+    icon: "book",
+    color: "from-teal-500 to-teal-400",
   },
   {
     label: "Session 4",
     title: "Conversational Fluency",
     detail: "Collocations and the 3-2-1 speaking technique.",
+    icon: "chat",
+    color: "from-violet-500 to-violet-400",
   },
   {
     label: "Session 5",
     title: "Professional Speaking",
     detail: "PREP and STAR frameworks for interviews and intros.",
+    icon: "briefcase",
+    color: "from-rose-500 to-rose-400",
   },
   {
     label: "Special Session",
     title: "Pronunciation",
     detail: "The schwa sound, American English, and professional vocabulary.",
+    icon: "mic",
+    color: "from-amber-500 to-amber-400",
   },
 ];
+
+const ICONS = {
+  spark: (
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="M12 3v3m0 12v3m9-9h-3M6 12H3m14.95-6.95-2.12 2.12M8.17 15.83l-2.12 2.12m0-11.3 2.12 2.12m7.66 7.66 2.12 2.12"
+    />
+  ),
+  book: (
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25a8.987 8.987 0 0 0-3-.512c-2.305 0-4.408.867-6 2.292m0-14.25v14.25"
+    />
+  ),
+  chat: (
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="M8.625 12a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H8.25m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0H12m4.125 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 0 1-2.555-.337A5.972 5.972 0 0 1 5.41 20.97a5.969 5.969 0 0 1-.474-.065 4.48 4.48 0 0 0 .978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25Z"
+    />
+  ),
+  briefcase: (
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="M20.25 14.15v4.25c0 1.094-.787 2.036-1.872 2.18-2.087.277-4.216.42-6.378.42s-4.291-.143-6.378-.42c-1.085-.144-1.872-1.086-1.872-2.18v-4.25m16.5 0a2.18 2.18 0 0 0 .75-1.661V8.706c0-1.081-.768-2.015-1.837-2.175a48.114 48.114 0 0 0-3.413-.387m4.5 8.006c-.194.165-.42.295-.673.38A23.978 23.978 0 0 1 12 15.75c-2.648 0-5.195-.429-7.577-1.22a2.016 2.016 0 0 1-.673-.38m0 0A2.18 2.18 0 0 1 3 12.489V8.706c0-1.081.768-2.015 1.837-2.175a48.111 48.111 0 0 1 3.413-.387m7.5 0V5.25A2.25 2.25 0 0 0 13.5 3h-3a2.25 2.25 0 0 0-2.25 2.25v1.894m7.5 0a48.667 48.667 0 0 0-7.5 0"
+    />
+  ),
+  mic: (
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="M12 18.75a6 6 0 0 0 6-6v-1.5m-6 7.5a6 6 0 0 1-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 0 1-3-3V4.5a3 3 0 1 1 6 0v8.25a3 3 0 0 1-3 3Z"
+    />
+  ),
+};
+
+function SessionIcon({ name }) {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      fill="none"
+      viewBox="0 0 24 24"
+      strokeWidth={1.8}
+      stroke="currentColor"
+      className="h-5 w-5"
+    >
+      {ICONS[name]}
+    </svg>
+  );
+}
 
 export default function Home() {
   const [announcements, setAnnouncements] = useState([]);
@@ -81,32 +146,33 @@ export default function Home() {
 
       <div className="mt-10 grid gap-6 md:grid-cols-5">
         {/* Schedule — clean vertical timeline */}
-        <section className="rounded-2xl border border-slate-200 bg-white p-6 md:col-span-3">
+        <section className="relative overflow-hidden rounded-2xl border border-slate-200 bg-gradient-to-b from-white to-slate-50/60 p-6 shadow-sm md:col-span-3">
+          <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-indigo-100/50 blur-2xl" />
           <h2 className="text-lg font-semibold text-slate-900">
             Bootcamp Schedule
           </h2>
-          <p className="mt-1 mb-6 text-sm text-slate-500">
+          <p className="mt-1 mb-7 text-sm text-slate-500">
             What you'll learn, session by session.
           </p>
-          <ol className="relative ml-3 space-y-8 border-l-2 border-indigo-100 pl-7">
+          <ol className="relative ml-3 space-y-6 border-l-2 border-dashed border-indigo-200 pl-8">
             {SCHEDULE.map((item, idx) => (
-              <li key={item.label} className="relative">
+              <li key={item.label} className="group relative">
                 <span
-                  className={`absolute -left-[2.35rem] flex h-7 w-7 items-center justify-center rounded-full text-xs font-semibold text-white ring-4 ring-white ${
-                    idx === SCHEDULE.length - 1
-                      ? "bg-amber-500"
-                      : "bg-indigo-600"
-                  }`}
+                  className={`absolute -left-[2.9rem] flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br text-white shadow-md ring-4 ring-white transition-transform duration-200 group-hover:scale-110 ${item.color}`}
                 >
-                  {idx === SCHEDULE.length - 1 ? "★" : idx + 1}
+                  <SessionIcon name={item.icon} />
                 </span>
-                <p className="text-xs font-semibold uppercase tracking-wide text-indigo-600">
-                  {item.label}
-                </p>
-                <p className="mt-0.5 text-sm font-semibold text-slate-900">
-                  {item.title}
-                </p>
-                <p className="mt-0.5 text-sm text-slate-500">{item.detail}</p>
+                <div className="rounded-xl px-3 py-2 transition-colors duration-200 group-hover:bg-white group-hover:shadow-sm">
+                  <p className="text-[0.7rem] font-semibold uppercase tracking-wider text-indigo-500">
+                    {item.label}
+                  </p>
+                  <p className="mt-0.5 text-sm font-semibold text-slate-900">
+                    {item.title}
+                  </p>
+                  <p className="mt-0.5 text-sm leading-snug text-slate-500">
+                    {item.detail}
+                  </p>
+                </div>
               </li>
             ))}
           </ol>
