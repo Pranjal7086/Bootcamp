@@ -2,10 +2,13 @@ import streamifier from "streamifier";
 import StudyMaterial from "../models/StudyMaterial.js";
 import cloudinary from "../config/cloudinary.js";
 
-function uploadBufferToCloudinary(buffer) {
+// Cloudinary's "auto" detection is reliable for images/video but can mishandle
+// office documents (pdf/doc/docx etc.) — those must go up as "raw" so they are
+// stored and served byte-for-byte instead of being rejected or mistyped.
+function uploadBufferToCloudinary(buffer, resourceType = "raw") {
   return new Promise((resolve, reject) => {
     const stream = cloudinary.uploader.upload_stream(
-      { resource_type: "auto", folder: "bootcamp-materials" },
+      { resource_type: resourceType, folder: "bootcamp-materials" },
       (err, result) => (err ? reject(err) : resolve(result))
     );
     streamifier.createReadStream(buffer).pipe(stream);
@@ -42,7 +45,8 @@ export async function createMaterial(req, res) {
     if (!req.file) {
       return res.status(400).json({ message: "A file is required for this material type" });
     }
-    const result = await uploadBufferToCloudinary(req.file.buffer);
+    const resourceType = type === "image" ? "image" : "raw";
+    const result = await uploadBufferToCloudinary(req.file.buffer, resourceType);
     fileUrl = result.secure_url;
   }
 

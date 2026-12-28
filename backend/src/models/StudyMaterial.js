@@ -8,7 +8,7 @@ const studyMaterialSchema = new Schema(
     description: { type: String, trim: true, default: "" },
     type: {
       type: String,
-      enum: ["pdf", "doc", "image", "link"],
+      enum: ["pdf", "doc", "ppt", "image", "link"],
       required: true,
     },
     // Cloud storage URL for pdf/doc/image, or the raw URL for type "link".

@@ -7,7 +7,7 @@ import ErrorMessage from "../../components/common/ErrorMessage";
 import { studentSidebarItems } from "../../components/student/StudentSidebarItems";
 import { getMaterials } from "../../api/materials";
 
-const TYPE_LABEL = { pdf: "PDF", doc: "Document", image: "Image", link: "Link" };
+const TYPE_LABEL = { pdf: "PDF", doc: "Document", ppt: "Presentation", image: "Image", link: "Link" };
 
 export default function StudentMaterials() {
   const [materials, setMaterials] = useState([]);

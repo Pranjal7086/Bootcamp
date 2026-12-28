@@ -12,6 +12,7 @@ import { useToast } from "../../components/common/Toast";
 const TYPES = [
   { value: "pdf", label: "PDF" },
   { value: "doc", label: "Document" },
+  { value: "ppt", label: "Presentation" },
   { value: "image", label: "Image" },
   { value: "link", label: "External link" },
 ];

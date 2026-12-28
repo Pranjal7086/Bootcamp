@@ -8,6 +8,7 @@
     "dev": "nodemon src/server.js",
     "start": "node src/server.js",
     "seed:admin": "node src/scripts/seedAdmin.js",
+    "seed:course": "node src/scripts/seedCourseContent.js",
     "test": "node --test src/**/*.test.js"
   },
   "keywords": [],

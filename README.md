@@ -82,6 +82,36 @@ Atlas cluster:
       confirm score and that results page updates
 - [ ] Faculty: confirm the submission shows up under Student Results
 
+## Course Content (Spoken English)
+
+`backend/seed-content/` holds the real course material — six session decks
+(Sessions 1–5 and Special Session 7, "Pronunciation & Professional English")
+and five worksheets (02–05, 07) — and `backend/src/scripts/seedCourseContent.js`
+loads them into a real database:
+
+- Uploads every file in `seed-content/` to Cloudinary and creates a
+  `StudyMaterial` for each, grouped by category ("Session 1" … "Session 7",
+  "Worksheets").
+- Creates one **published quiz per session** (6 quizzes, 57 questions total),
+  mixing `mcq` / `fill_blank` / `matching` questions drawn directly from that
+  session's teaching (grammar rules, tense patterns, pronunciation contrasts,
+  email/professional-English conventions, etc.) rather than placeholder data.
+- Posts one announcement telling students the materials/quizzes are live.
+
+Run it once you have a real `MONGODB_URI` and `CLOUDINARY_*` keys in
+`backend/.env`, **and** at least one faculty account that the admin has
+approved (the script attributes the seeded content to that faculty member —
+set `SEED_FACULTY_EMAIL` in `.env` if you have more than one and want a
+specific one used):
+
+```bash
+cd backend
+npm run seed:course
+```
+
+It's safe to re-run — it skips any material/quiz/announcement whose title
+already exists rather than duplicating it.
+
 ## Deployment Guide
 
 This repo includes `backend/render.yaml` and `frontend/vercel.json` so the
@@ -109,7 +139,10 @@ sign up for on your behalf).
    `backend/src/utils/token.js`), and CORS already has `credentials: true`.
 7. Run `npm run seed:admin` against the production `MONGODB_URI` (locally,
    with `backend/.env` pointed at Atlas) to create the one admin account.
-8. Work through the manual checklist above against the live URLs.
+8. Work through the manual checklist above against the live URLs — register
+   a faculty account and approve it from the admin dashboard, then run
+   `npm run seed:course` (see **Course Content** above) to load the real
+   Spoken English materials and quizzes.
 
 ## Project Structure
 
