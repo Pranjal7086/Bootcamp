@@ -7,8 +7,11 @@ registration codes.
 
 ## Status
 
-Phase 1 (project setup + frontend scaffold) complete. See the task list in
-the project chat for what's next.
+Phases 1–6 complete: project scaffold, data models, backend APIs, auth +
+faculty approval flow, materials/quizzes/announcements end-to-end, and
+testing. Phase 7 (actually deploying) needs your own GitHub/Atlas/
+Render/Vercel accounts — see **Deployment Guide** below for exactly what
+to do once you have them.
 
 ## Tech Stack
 
@@ -48,28 +51,65 @@ npm install
 npm run dev              # http://localhost:5173
 ```
 
+## Testing
+
+Unit tests cover the pure logic (quiz auto-grading and the answer-key
+stripping shown to students) without needing a live database:
+
+```bash
+cd backend
+npm test
+```
+
+Everything that touches the database (auth, uploads, CRUD routes) was
+verified by booting the server and checking that every route group returns
+the right status code (401 unauthenticated, 404 unknown route, 400 on bad
+input) — see the commit history for the exact checks. Full end-to-end
+testing (real register → login → upload → quiz → announcement flow) needs
+a real `MONGODB_URI`, which this environment can't reach — run the manual
+checklist below once you've deployed or pointed `backend/.env` at a real
+Atlas cluster:
+
+- [ ] Admin: `npm run seed:admin`, then log in at `/admin/login`
+- [ ] Admin: create a registration code
+- [ ] Student: register with that code, log in, log out
+- [ ] Faculty: register, confirm login is blocked ("pending approval")
+- [ ] Admin: approve the faculty account
+- [ ] Faculty: log in, upload a material (file + a link), publish an
+      announcement
+- [ ] Faculty: build a quiz with all three question types, publish it
+- [ ] Student: see the material/announcement/quiz, attempt the quiz,
+      confirm score and that results page updates
+- [ ] Faculty: confirm the submission shows up under Student Results
+
 ## Deployment Guide
+
+This repo includes `backend/render.yaml` and `frontend/vercel.json` so the
+services below pick up most settings automatically — you just need
+accounts on GitHub, MongoDB Atlas, Render, and Vercel (none of which I can
+sign up for on your behalf).
 
 1. Push this repository to GitHub.
 2. Create a MongoDB Atlas cluster and database user; allow network access
    from Render (or 0.0.0.0/0 during setup), then copy the connection string.
 3. **Backend on Render:**
-   - New Web Service → connect the GitHub repo → root directory `backend`.
-   - Build command: `npm install`. Start command: `npm start`.
-   - Set environment variables: `MONGODB_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN`,
-     `NODE_ENV=production`, `CLIENT_ORIGINS` (the Vercel URL, added after step
-     4).
+   - New Web Service → connect the GitHub repo (Render reads `render.yaml`
+     automatically and sets `rootDir: backend`).
+   - Fill in the env vars Render prompts for (marked `sync: false`):
+     `MONGODB_URI`, `JWT_SECRET`, `CLIENT_ORIGINS` (the Vercel URL, added
+     after step 4), and the `CLOUDINARY_*` keys.
 4. **Frontend on Vercel:**
    - New Project → import the same repo → root directory `frontend`.
    - Framework preset: Vite. Set `VITE_API_URL` to the Render backend URL
      plus `/api`.
 5. Update the backend's `CLIENT_ORIGINS` on Render with the Vercel domain,
    and redeploy.
-6. Confirm cookies work cross-site: the backend must set the JWT cookie
-   with `secure: true, sameSite: "none"` in production (added in Phase 3),
-   and CORS `credentials: true` (already configured).
-7. Test registration, login, uploads, quizzes, and announcements against
-   the live deployment.
+6. Confirm cookies work cross-site: the backend sets the JWT cookie with
+   `secure: true, sameSite: "none"` whenever `NODE_ENV=production` (see
+   `backend/src/utils/token.js`), and CORS already has `credentials: true`.
+7. Run `npm run seed:admin` against the production `MONGODB_URI` (locally,
+   with `backend/.env` pointed at Atlas) to create the one admin account.
+8. Work through the manual checklist above against the live URLs.
 
 ## Project Structure
 

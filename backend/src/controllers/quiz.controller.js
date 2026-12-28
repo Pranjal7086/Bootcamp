@@ -1,15 +1,7 @@
 import Quiz from "../models/Quiz.js";
 import QuizResult from "../models/QuizResult.js";
 import { gradeQuiz } from "../utils/gradeQuiz.js";
-
-function shuffle(arr) {
-  const a = [...arr];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
+import { sanitizeQuizForStudent } from "../utils/sanitizeQuiz.js";
 
 // GET /api/quizzes
 // Students only ever see published quizzes; faculty see their own
@@ -47,20 +39,7 @@ export async function getQuiz(req, res) {
     if (!quiz.published) {
       return res.status(403).json({ message: "This quiz isn't available" });
     }
-    const sanitized = quiz.toObject();
-    sanitized.questions = sanitized.questions.map((q) => {
-      const { correctAnswer, pairs, ...rest } = q;
-      return {
-        ...rest,
-        ...(pairs && {
-          // Prompts keep their order; the answer pool is shuffled and
-          // de-linked from prompt order so the correct pairing isn't
-          // visible from the response shape.
-          pairs: pairs.map((p) => ({ prompt: p.prompt })),
-          options: shuffle(pairs.map((p) => p.answer)),
-        }),
-      };
-    });
+    const sanitized = sanitizeQuizForStudent(quiz.toObject());
     return res.json({ quiz: sanitized });
   }
 
