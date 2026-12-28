@@ -2,13 +2,40 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { getAnnouncements } from "../api/announcements";
 
-// Static — the bootcamp itself runs physically on a fixed schedule; no
-// backend model is needed for this.
+// Static — mirrors the real Spoken English session plan (see
+// backend/src/scripts/seedCourseContent.js for the full content each
+// session covers). No backend model is needed for this.
 const SCHEDULE = [
-  { label: "Week 1", detail: "Orientation & fundamentals" },
-  { label: "Week 2", detail: "Core concepts & hands-on labs" },
-  { label: "Week 3", detail: "Project work" },
-  { label: "Week 4", detail: "Assessments & demo day" },
+  {
+    label: "Session 1",
+    title: "Confidence & the Learning Loop",
+    detail: "Building speaking confidence and a daily practice habit.",
+  },
+  {
+    label: "Session 2",
+    title: "Grammar I",
+    detail: "Verb forms, helping verbs, modals, and connectors.",
+  },
+  {
+    label: "Session 3",
+    title: "Grammar II",
+    detail: "All 12 tenses, plus active and passive voice.",
+  },
+  {
+    label: "Session 4",
+    title: "Conversational Fluency",
+    detail: "Collocations and the 3-2-1 speaking technique.",
+  },
+  {
+    label: "Session 5",
+    title: "Professional Speaking",
+    detail: "PREP and STAR frameworks for interviews and intros.",
+  },
+  {
+    label: "Special Session",
+    title: "Pronunciation",
+    detail: "The schwa sound, American English, and professional vocabulary.",
+  },
 ];
 
 export default function Home() {
@@ -52,26 +79,41 @@ export default function Home() {
         </div>
       </section>
 
-      <div className="mt-10 grid gap-6 md:grid-cols-2">
-        {/* Schedule */}
-        <section className="rounded-xl border border-slate-200 bg-white p-6">
-          <h2 className="mb-4 text-lg font-semibold text-slate-900">
+      <div className="mt-10 grid gap-6 md:grid-cols-5">
+        {/* Schedule — clean vertical timeline */}
+        <section className="rounded-2xl border border-slate-200 bg-white p-6 md:col-span-3">
+          <h2 className="text-lg font-semibold text-slate-900">
             Bootcamp Schedule
           </h2>
-          <ol className="space-y-3">
-            {SCHEDULE.map((item) => (
-              <li key={item.label} className="flex items-start gap-3">
-                <span className="mt-0.5 rounded-md bg-indigo-50 px-2 py-0.5 text-xs font-semibold text-indigo-700">
-                  {item.label}
+          <p className="mt-1 mb-6 text-sm text-slate-500">
+            What you'll learn, session by session.
+          </p>
+          <ol className="relative ml-3 space-y-8 border-l-2 border-indigo-100 pl-7">
+            {SCHEDULE.map((item, idx) => (
+              <li key={item.label} className="relative">
+                <span
+                  className={`absolute -left-[2.35rem] flex h-7 w-7 items-center justify-center rounded-full text-xs font-semibold text-white ring-4 ring-white ${
+                    idx === SCHEDULE.length - 1
+                      ? "bg-amber-500"
+                      : "bg-indigo-600"
+                  }`}
+                >
+                  {idx === SCHEDULE.length - 1 ? "★" : idx + 1}
                 </span>
-                <span className="text-sm text-slate-600">{item.detail}</span>
+                <p className="text-xs font-semibold uppercase tracking-wide text-indigo-600">
+                  {item.label}
+                </p>
+                <p className="mt-0.5 text-sm font-semibold text-slate-900">
+                  {item.title}
+                </p>
+                <p className="mt-0.5 text-sm text-slate-500">{item.detail}</p>
               </li>
             ))}
           </ol>
         </section>
 
         {/* Announcements preview */}
-        <section className="rounded-xl border border-slate-200 bg-white p-6">
+        <section className="rounded-2xl border border-slate-200 bg-white p-6 md:col-span-2">
           <div className="mb-4 flex items-center justify-between">
             <h2 className="text-lg font-semibold text-slate-900">
               Latest Announcements
