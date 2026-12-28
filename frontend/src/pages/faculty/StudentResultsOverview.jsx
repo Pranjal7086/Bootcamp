@@ -15,20 +15,18 @@ export default function StudentResultsOverview() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  // Load the quiz list (for the filter dropdown) once.
   useEffect(() => {
-    Promise.all([getResults(), getQuizzes()])
-      .then(([resultsData, quizzesData]) => {
-        setResults(resultsData.results);
-        setQuizzes(quizzesData.quizzes);
-      })
-      .catch((err) => setError(err.message))
-      .finally(() => setLoading(false));
+    getQuizzes()
+      .then((data) => setQuizzes(data.quizzes))
+      .catch((err) => setError(err.message));
   }, []);
 
+  // Refetch results whenever the filter changes, including the initial
+  // "All quizzes" (empty) state and switching back to it.
   useEffect(() => {
-    if (!quizFilter) return; // initial load already fetched everything
     setLoading(true);
-    getResults(quizFilter)
+    getResults(quizFilter || undefined)
       .then((data) => setResults(data.results))
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false));
