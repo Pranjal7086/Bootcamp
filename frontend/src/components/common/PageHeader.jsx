@@ -1,6 +1,6 @@
 export default function PageHeader({ title, description, action }) {
   return (
-    <div className="mb-6 flex items-start justify-between gap-4 border-b border-slate-200 pb-5">
+    <div className="mb-6 flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-5">
       <div>
         <h1 className="text-xl font-semibold tracking-tight text-slate-900">
           {title}
