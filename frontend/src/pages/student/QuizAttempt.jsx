@@ -69,15 +69,26 @@ export default function QuizAttempt() {
     );
   }
 
-  if (result) {
-    const percent = Math.round((result.score / result.totalPoints) * 100);
+  const existingResult = result || quiz?.myResult;
+
+  if (existingResult) {
+    const percent = Math.round(
+      (existingResult.score / existingResult.totalPoints) * 100
+    );
     return (
       <DashboardLayout title="Student" items={studentSidebarItems}>
-        <PageHeader title="Quiz submitted" />
+        <PageHeader
+          title={result ? "Quiz submitted" : "Already attempted"}
+          description={
+            result
+              ? undefined
+              : "You can only attempt each quiz once — here's your result."
+          }
+        />
         <div className="rounded-xl border border-slate-200 bg-white p-8 text-center">
           <p className="text-4xl font-semibold text-indigo-600">{percent}%</p>
           <p className="mt-2 text-sm text-slate-500">
-            {result.score} / {result.totalPoints} points
+            {existingResult.score} / {existingResult.totalPoints} points
           </p>
           <button
             onClick={() => navigate("/student/results")}

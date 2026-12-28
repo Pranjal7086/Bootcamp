@@ -50,14 +50,29 @@ export default function StudentQuizzes() {
                 )}
                 <p className="mt-1 text-xs text-slate-400">
                   {q.questionCount} question{q.questionCount === 1 ? "" : "s"}
+                  {q.attempted && (
+                    <>
+                      {" "}
+                      · Scored {q.myScore}/{q.myTotalPoints}
+                    </>
+                  )}
                 </p>
               </div>
-              <Link
-                to={`/student/quizzes/${q._id}`}
-                className="shrink-0 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
-              >
-                Attempt
-              </Link>
+              {q.attempted ? (
+                <Link
+                  to="/student/results"
+                  className="shrink-0 rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50"
+                >
+                  Already attempted
+                </Link>
+              ) : (
+                <Link
+                  to={`/student/quizzes/${q._id}`}
+                  className="shrink-0 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+                >
+                  Attempt
+                </Link>
+              )}
             </li>
           ))}
         </ul>

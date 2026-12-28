@@ -21,7 +21,9 @@ const quizResultSchema = new Schema(
   { timestamps: true }
 );
 
-// A student can see every attempt; one query per quiz per student is common.
-quizResultSchema.index({ quiz: 1, student: 1 });
+// One attempt per student per quiz — enforced at the DB level so a
+// race (double-click, retried request) can't create two results even
+// though the controller already checks for an existing attempt first.
+quizResultSchema.index({ quiz: 1, student: 1 }, { unique: true });
 
 export default mongoose.model("QuizResult", quizResultSchema);

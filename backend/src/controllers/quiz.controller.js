@@ -16,12 +16,30 @@ export async function listQuizzes(req, res) {
     .select("title description published createdAt questions")
     .sort({ createdAt: -1 });
 
-  // Students get question count only, not the answer key.
+  if (req.user.role !== "student") {
+    return res.json({ quizzes });
+  }
+
+  // Students get question count only (not the answer key), plus whether
+  // they've already attempted each quiz so the UI can show that upfront
+  // instead of letting them fill out a quiz they can't submit.
+  const attemptedResults = await QuizResult.find({
+    student: req.user.id,
+    quiz: { $in: quizzes.map((q) => q._id) },
+  }).select("quiz score totalPoints");
+  const attemptedByQuiz = new Map(
+    attemptedResults.map((r) => [r.quiz.toString(), r])
+  );
+
   const shaped = quizzes.map((q) => {
     const obj = q.toObject();
-    if (req.user.role === "student") {
-      obj.questionCount = obj.questions.length;
-      delete obj.questions;
+    obj.questionCount = obj.questions.length;
+    delete obj.questions;
+    const result = attemptedByQuiz.get(q._id.toString());
+    obj.attempted = Boolean(result);
+    if (result) {
+      obj.myScore = result.score;
+      obj.myTotalPoints = result.totalPoints;
     }
     return obj;
   });
@@ -39,7 +57,18 @@ export async function getQuiz(req, res) {
     if (!quiz.published) {
       return res.status(403).json({ message: "This quiz isn't available" });
     }
+    const existing = await QuizResult.findOne({
+      quiz: quiz._id,
+      student: req.user.id,
+    });
     const sanitized = sanitizeQuizForStudent(quiz.toObject());
+    if (existing) {
+      sanitized.attempted = true;
+      sanitized.myResult = {
+        score: existing.score,
+        totalPoints: existing.totalPoints,
+      };
+    }
     return res.json({ quiz: sanitized });
   }
 
@@ -113,13 +142,22 @@ export async function submitQuiz(req, res) {
     req.body.answers
   );
 
-  const result = await QuizResult.create({
-    quiz: quiz._id,
-    student: req.user.id,
-    answers,
-    score,
-    totalPoints,
-  });
-
-  res.status(201).json({ result });
+  try {
+    const result = await QuizResult.create({
+      quiz: quiz._id,
+      student: req.user.id,
+      answers,
+      score,
+      totalPoints,
+    });
+    res.status(201).json({ result });
+  } catch (err) {
+    // Unique index on (quiz, student) — catches a race where two
+    // submissions both passed the findOne check above (e.g. a
+    // double-click or a retried request).
+    if (err.code === 11000) {
+      return res.status(409).json({ message: "You've already attempted this quiz" });
+    }
+    throw err;
+  }
 }
