@@ -1,4 +1,16 @@
+import streamifier from "streamifier";
 import StudyMaterial from "../models/StudyMaterial.js";
+import cloudinary from "../config/cloudinary.js";
+
+function uploadBufferToCloudinary(buffer) {
+  return new Promise((resolve, reject) => {
+    const stream = cloudinary.uploader.upload_stream(
+      { resource_type: "auto", folder: "bootcamp-materials" },
+      (err, result) => (err ? reject(err) : resolve(result))
+    );
+    streamifier.createReadStream(buffer).pipe(stream);
+  });
+}
 
 // GET /api/materials  (students: all; faculty: all; query ?category=)
 export async function listMaterials(req, res) {
@@ -11,16 +23,29 @@ export async function listMaterials(req, res) {
 }
 
 // POST /api/materials  (faculty only)
-// Body: { title, description, type, fileUrl, category }
-// `fileUrl` is produced by the Phase 4 upload step (Cloudinary/S3) and
-// handed to this endpoint already-hosted, or is the external link itself.
+// multipart/form-data: title, description, category, type ("pdf"|"doc"|"image"|"link")
+// - type "link": body.externalLink is used as fileUrl, no file needed.
+// - otherwise: body.file (via multer) is uploaded to Cloudinary.
 export async function createMaterial(req, res) {
-  const { title, description, type, fileUrl, category } = req.body;
-  if (!title || !type || !fileUrl) {
-    return res
-      .status(400)
-      .json({ message: "title, type and fileUrl are required" });
+  const { title, description, category, type, externalLink } = req.body;
+  if (!title || !type) {
+    return res.status(400).json({ message: "title and type are required" });
   }
+
+  let fileUrl;
+  if (type === "link") {
+    if (!externalLink) {
+      return res.status(400).json({ message: "externalLink is required for type 'link'" });
+    }
+    fileUrl = externalLink;
+  } else {
+    if (!req.file) {
+      return res.status(400).json({ message: "A file is required for this material type" });
+    }
+    const result = await uploadBufferToCloudinary(req.file.buffer);
+    fileUrl = result.secure_url;
+  }
+
   const material = await StudyMaterial.create({
     title,
     description,

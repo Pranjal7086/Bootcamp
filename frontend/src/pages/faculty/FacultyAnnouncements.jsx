@@ -1,24 +1,136 @@
+import { useEffect, useState } from "react";
 import DashboardLayout from "../../components/common/DashboardLayout";
 import PageHeader from "../../components/common/PageHeader";
 import EmptyState from "../../components/common/EmptyState";
+import Loader from "../../components/common/Loader";
+import ErrorMessage from "../../components/common/ErrorMessage";
+import FormField from "../../components/common/FormField";
 import { facultySidebarItems } from "../../components/faculty/FacultySidebarItems";
+import {
+  getAnnouncements,
+  createAnnouncement,
+  deleteAnnouncement,
+} from "../../api/announcements";
+import { useToast } from "../../components/common/Toast";
 
-// Phase 4: create/edit/delete announcements (CRUD against /api/announcements).
 export default function FacultyAnnouncements() {
+  const { showToast } = useToast();
+  const [announcements, setAnnouncements] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [showForm, setShowForm] = useState(false);
+  const [form, setForm] = useState({ title: "", body: "" });
+  const [submitting, setSubmitting] = useState(false);
+
+  const load = () =>
+    getAnnouncements()
+      .then((data) => setAnnouncements(data.announcements))
+      .catch((err) => setError(err.message))
+      .finally(() => setLoading(false));
+
+  useEffect(() => {
+    load();
+  }, []);
+
+  const onChange = (e) => setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
+
+  const onSubmit = async (e) => {
+    e.preventDefault();
+    setError("");
+    setSubmitting(true);
+    try {
+      await createAnnouncement(form);
+      setForm({ title: "", body: "" });
+      setShowForm(false);
+      showToast("Announcement published");
+      load();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const onDelete = async (id) => {
+    try {
+      await deleteAnnouncement(id);
+      setAnnouncements((prev) => prev.filter((a) => a._id !== id));
+      showToast("Announcement deleted");
+    } catch (err) {
+      showToast(err.message, "error");
+    }
+  };
+
   return (
     <DashboardLayout title="Faculty" items={facultySidebarItems}>
       <PageHeader
         title="Announcements"
         action={
-          <button className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700">
-            + New Announcement
+          <button
+            onClick={() => setShowForm((s) => !s)}
+            className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+          >
+            {showForm ? "Cancel" : "+ New Announcement"}
           </button>
         }
       />
-      <EmptyState
-        title="No announcements yet"
-        description="Announcements you publish will be visible to all students."
-      />
+
+      {showForm && (
+        <form
+          onSubmit={onSubmit}
+          className="mb-6 space-y-4 rounded-xl border border-slate-200 bg-white p-5"
+        >
+          <ErrorMessage message={error} />
+          <FormField label="Title" name="title" value={form.title} onChange={onChange} required />
+          <label className="block">
+            <span className="mb-1 block text-sm font-medium text-slate-700">Body</span>
+            <textarea
+              name="body"
+              value={form.body}
+              onChange={onChange}
+              required
+              rows={4}
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+            />
+          </label>
+          <button
+            type="submit"
+            disabled={submitting}
+            className="rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-60"
+          >
+            {submitting ? "Publishing..." : "Publish"}
+          </button>
+        </form>
+      )}
+
+      {loading ? (
+        <Loader />
+      ) : announcements.length === 0 ? (
+        <EmptyState
+          title="No announcements yet"
+          description="Announcements you publish will be visible to all students."
+        />
+      ) : (
+        <ul className="space-y-2">
+          {announcements.map((a) => (
+            <li
+              key={a._id}
+              className="flex items-start justify-between rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm"
+            >
+              <div>
+                <p className="font-medium text-slate-800">{a.title}</p>
+                <p className="mt-1 text-slate-500">{a.body}</p>
+              </div>
+              <button
+                onClick={() => onDelete(a._id)}
+                className="shrink-0 font-medium text-red-600 hover:underline"
+              >
+                Delete
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
     </DashboardLayout>
   );
 }

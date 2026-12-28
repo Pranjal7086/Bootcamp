@@ -11,7 +11,9 @@ import {
 
 const router = Router();
 
-router.get("/", requireAuth, asyncHandler(listAnnouncements));
+// Public: the homepage shows an announcements preview to visitors who
+// haven't logged in yet.
+router.get("/", asyncHandler(listAnnouncements));
 router.post(
   "/",
   requireAuth,

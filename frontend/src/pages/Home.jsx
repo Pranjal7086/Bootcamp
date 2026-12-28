@@ -1,13 +1,9 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { getAnnouncements } from "../api/announcements";
 
-// Phase 4 will replace this with real data from /api/announcements.
-const PLACEHOLDER_ANNOUNCEMENTS = [
-  { id: 1, title: "Orientation Day moved to Monday", date: "2026-12-29" },
-  { id: 2, title: "Week 2 study material uploaded", date: "2026-12-27" },
-];
-
-// Phase 4 will replace this with the real bootcamp schedule, likely editable
-// by faculty/admin rather than hardcoded.
+// Static — the bootcamp itself runs physically on a fixed schedule; no
+// backend model is needed for this.
 const SCHEDULE = [
   { label: "Week 1", detail: "Orientation & fundamentals" },
   { label: "Week 2", detail: "Core concepts & hands-on labs" },
@@ -16,6 +12,16 @@ const SCHEDULE = [
 ];
 
 export default function Home() {
+  const [announcements, setAnnouncements] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    getAnnouncements()
+      .then((data) => setAnnouncements(data.announcements.slice(0, 3)))
+      .catch(() => setAnnouncements([]))
+      .finally(() => setLoading(false));
+  }, []);
+
   return (
     <div className="mx-auto max-w-6xl px-4 py-12">
       {/* Hero / welcome */}
@@ -71,17 +77,25 @@ export default function Home() {
               Latest Announcements
             </h2>
           </div>
-          <ul className="space-y-3">
-            {PLACEHOLDER_ANNOUNCEMENTS.map((a) => (
-              <li
-                key={a.id}
-                className="rounded-lg border border-slate-100 bg-slate-50 px-4 py-3"
-              >
-                <p className="text-sm font-medium text-slate-800">{a.title}</p>
-                <p className="text-xs text-slate-400">{a.date}</p>
-              </li>
-            ))}
-          </ul>
+          {loading ? (
+            <p className="text-sm text-slate-400">Loading...</p>
+          ) : announcements.length === 0 ? (
+            <p className="text-sm text-slate-400">No announcements yet.</p>
+          ) : (
+            <ul className="space-y-3">
+              {announcements.map((a) => (
+                <li
+                  key={a._id}
+                  className="rounded-lg border border-slate-100 bg-slate-50 px-4 py-3"
+                >
+                  <p className="text-sm font-medium text-slate-800">{a.title}</p>
+                  <p className="text-xs text-slate-400">
+                    {new Date(a.createdAt).toLocaleDateString()}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
       </div>
 
