@@ -17,12 +17,12 @@ function publicUser(user) {
 // Keep this in sync with AVATAR_OPTIONS in
 // frontend/src/components/common/AvatarCatalog.jsx
 const AVATAR_KEYS = [
-  "bhakta",
-  "vanara",
-  "gopa",
-  "dhanurdhari",
-  "yogi",
-  "aarti",
+  "arjuna",
+  "dhruva",
+  "hanuman",
+  "prahlad",
+  "garuda",
+  "abhimanyu",
 ];
 
 // PATCH /api/auth/avatar  (student only)
