@@ -36,31 +36,18 @@ const SCHEDULE = [
   },
   {
     label: "Session 5",
-    title: "Professional Speaking",
-    detail: "PREP and STAR frameworks for interviews and intros.",
-    icon: "briefcase",
-    color: "from-blue-900 to-blue-700",
-  },
-  {
-    label: "Session 6",
     title: "Professional English I",
-    detail: "Group discussions, extempore speaking, email writing, and interview preparation.",
+    detail:
+      "Group discussions, extempore speaking, email writing, interview preparation, and professional vocabulary.",
     icon: "users",
     color: "from-blue-900 to-blue-700",
   },
   {
-    label: "Session 7",
+    label: "Session 6",
     title: "Professional English II",
     detail: "Presentation skills and confident self-introductions.",
     icon: "presentation",
     color: "from-blue-900 to-blue-700",
-  },
-  {
-    label: "Special Session",
-    title: "Pronunciation",
-    detail: "The schwa sound, American English, and professional vocabulary.",
-    icon: "mic",
-    color: "from-amber-500 to-yellow-400",
   },
 ];
 
@@ -187,7 +174,7 @@ export default function Home() {
             What you'll learn to speak, session by session.
           </p>
           <ol className="relative ml-3 space-y-6 border-l-2 border-dashed border-blue-300 pl-8">
-            {SCHEDULE.map((item, idx) => (
+            {SCHEDULE.map((item) => (
               <li key={item.label} className="group relative">
                 <span
                   className={`absolute -left-[2.9rem] flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br text-white shadow-md ring-4 ring-white transition-transform duration-200 group-hover:scale-110 ${item.color}`}
@@ -195,13 +182,7 @@ export default function Home() {
                   <SessionIcon name={item.icon} />
                 </span>
                 <div className="rounded-xl px-3 py-2 transition-colors duration-200 group-hover:bg-white group-hover:shadow-sm">
-                  <p
-                    className={`text-[0.7rem] font-semibold uppercase tracking-wider ${
-                      idx === SCHEDULE.length - 1
-                        ? "text-amber-600"
-                        : "text-blue-800"
-                    }`}
-                  >
+                  <p className="text-[0.7rem] font-semibold uppercase tracking-wider text-blue-800">
                     {item.label}
                   </p>
                   <p className="mt-0.5 text-sm font-semibold text-slate-900">
