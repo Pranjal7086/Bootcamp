@@ -17,19 +17,19 @@ router.get("/", asyncHandler(listAnnouncements));
 router.post(
   "/",
   requireAuth,
-  requireRole("faculty"),
+  requireRole("faculty", "admin"),
   asyncHandler(createAnnouncement)
 );
 router.patch(
   "/:id",
   requireAuth,
-  requireRole("faculty"),
+  requireRole("faculty", "admin"),
   asyncHandler(updateAnnouncement)
 );
 router.delete(
   "/:id",
   requireAuth,
-  requireRole("faculty"),
+  requireRole("faculty", "admin"),
   asyncHandler(deleteAnnouncement)
 );
 

@@ -29,6 +29,7 @@ import StudentResultsOverview from "./pages/faculty/StudentResultsOverview";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import FacultyApprovals from "./pages/admin/FacultyApprovals";
 import RegistrationCodes from "./pages/admin/RegistrationCodes";
+import AdminAnnouncements from "./pages/admin/AdminAnnouncements";
 
 export default function App() {
   return (
@@ -82,6 +83,10 @@ export default function App() {
           <Route
             path="/admin/registration-codes"
             element={<RegistrationCodes />}
+          />
+          <Route
+            path="/admin/announcements"
+            element={<AdminAnnouncements />}
           />
         </Route>
 

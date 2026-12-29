@@ -6,6 +6,7 @@ import Loader from "../../components/common/Loader";
 import ErrorMessage from "../../components/common/ErrorMessage";
 import { studentSidebarItems } from "../../components/student/StudentSidebarItems";
 import { getAnnouncements } from "../../api/announcements";
+import { RoleBadge, DevoteeIcon } from "../../components/common/AnnouncementMeta";
 
 export default function StudentAnnouncements() {
   const [announcements, setAnnouncements] = useState([]);
@@ -46,11 +47,18 @@ export default function StudentAnnouncements() {
                 </p>
               </div>
               <p className="mt-1 text-sm text-slate-600">{a.body}</p>
-              {a.createdBy?.name && (
-                <p className="mt-2 text-xs text-slate-400">
-                  — {a.createdBy.name}
-                </p>
-              )}
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <RoleBadge role={a.createdBy?.role} />
+                {a.createdBy?.name && (
+                  <span className="text-xs text-slate-400">
+                    {a.createdBy.name}
+                  </span>
+                )}
+                <span className="ml-auto inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2.5 py-0.5 text-[0.65rem] font-semibold uppercase tracking-wide text-indigo-700">
+                  <DevoteeIcon className="h-3.5 w-3.5" />
+                  For Students
+                </span>
+              </div>
             </li>
           ))}
         </ul>

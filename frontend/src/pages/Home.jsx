@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { getAnnouncements } from "../api/announcements";
+import { RoleBadge, DevoteeIcon } from "../components/common/AnnouncementMeta";
 
 // Static — mirrors the real Spoken English session plan (see
 // backend/src/scripts/seedCourseContent.js for the full content each
@@ -121,13 +122,17 @@ function SessionIcon({ name }) {
 export default function Home() {
   const [announcements, setAnnouncements] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [slide, setSlide] = useState(0);
 
   useEffect(() => {
     getAnnouncements()
-      .then((data) => setAnnouncements(data.announcements.slice(0, 3)))
+      .then((data) => setAnnouncements(data.announcements.slice(0, 5)))
       .catch(() => setAnnouncements([]))
       .finally(() => setLoading(false));
   }, []);
+
+  const goTo = (i) =>
+    setSlide(((i % announcements.length) + announcements.length) % announcements.length);
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-12">
@@ -197,31 +202,84 @@ export default function Home() {
           </ol>
         </section>
 
-        {/* Announcements preview */}
-        <section className="rounded-2xl border border-slate-200 bg-white p-6 md:col-span-2">
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-lg font-semibold text-slate-900">
-              Latest Announcements
-            </h2>
-          </div>
+        {/* Announcements preview — carousel */}
+        <section className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 md:col-span-2">
+          <h2 className="mb-4 text-lg font-semibold text-slate-900">
+            Latest Announcements
+          </h2>
+
           {loading ? (
             <p className="text-sm text-slate-400">Loading...</p>
           ) : announcements.length === 0 ? (
             <p className="text-sm text-slate-400">No announcements yet.</p>
           ) : (
-            <ul className="space-y-3">
-              {announcements.map((a) => (
-                <li
-                  key={a._id}
-                  className="rounded-lg border border-slate-100 bg-slate-50 px-4 py-3"
-                >
-                  <p className="text-sm font-medium text-slate-800">{a.title}</p>
-                  <p className="text-xs text-slate-400">
-                    {new Date(a.createdAt).toLocaleDateString()}
+            <>
+              <div className="relative">
+                {announcements.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => goTo(slide - 1)}
+                    aria-label="Previous announcement"
+                    className="absolute -left-2 top-1/2 z-10 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 shadow-sm hover:bg-slate-50"
+                  >
+                    ‹
+                  </button>
+                )}
+
+                <div className="mx-6 min-h-[132px] rounded-xl border border-slate-100 bg-gradient-to-br from-slate-50 to-white px-5 py-4">
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="text-sm font-semibold text-slate-800">
+                      {announcements[slide].title}
+                    </p>
+                    <span className="shrink-0 text-xs text-slate-400">
+                      {new Date(announcements[slide].createdAt).toLocaleDateString()}
+                    </span>
+                  </div>
+                  <p className="mt-2 text-sm leading-snug text-slate-600">
+                    {announcements[slide].body}
                   </p>
-                </li>
-              ))}
-            </ul>
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                    <RoleBadge role={announcements[slide].createdBy?.role} />
+                    {announcements[slide].createdBy?.name && (
+                      <span className="text-xs text-slate-400">
+                        {announcements[slide].createdBy.name}
+                      </span>
+                    )}
+                    <span className="ml-auto inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2.5 py-0.5 text-[0.65rem] font-semibold uppercase tracking-wide text-indigo-700">
+                      <DevoteeIcon className="h-3.5 w-3.5" />
+                      For Students
+                    </span>
+                  </div>
+                </div>
+
+                {announcements.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => goTo(slide + 1)}
+                    aria-label="Next announcement"
+                    className="absolute -right-2 top-1/2 z-10 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 shadow-sm hover:bg-slate-50"
+                  >
+                    ›
+                  </button>
+                )}
+              </div>
+
+              {announcements.length > 1 && (
+                <div className="mt-4 flex justify-center gap-1.5">
+                  {announcements.map((a, i) => (
+                    <button
+                      key={a._id}
+                      type="button"
+                      onClick={() => goTo(i)}
+                      aria-label={`Go to announcement ${i + 1}`}
+                      className={`h-1.5 rounded-full transition-all ${
+                        i === slide ? "w-5 bg-indigo-600" : "w-1.5 bg-slate-300"
+                      }`}
+                    />
+                  ))}
+                </div>
+              )}
+            </>
           )}
         </section>
       </div>

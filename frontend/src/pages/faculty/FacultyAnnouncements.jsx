@@ -12,6 +12,7 @@ import {
   deleteAnnouncement,
 } from "../../api/announcements";
 import { useToast } from "../../components/common/Toast";
+import { RoleBadge, DevoteeIcon } from "../../components/common/AnnouncementMeta";
 
 export default function FacultyAnnouncements() {
   const { showToast } = useToast();
@@ -115,18 +116,32 @@ export default function FacultyAnnouncements() {
           {announcements.map((a) => (
             <li
               key={a._id}
-              className="flex items-start justify-between rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm"
+              className="rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm"
             >
-              <div>
-                <p className="font-medium text-slate-800">{a.title}</p>
-                <p className="mt-1 text-slate-500">{a.body}</p>
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <p className="font-medium text-slate-800">{a.title}</p>
+                  <p className="mt-1 text-slate-500">{a.body}</p>
+                </div>
+                <button
+                  onClick={() => onDelete(a._id)}
+                  className="shrink-0 font-medium text-red-600 hover:underline"
+                >
+                  Delete
+                </button>
               </div>
-              <button
-                onClick={() => onDelete(a._id)}
-                className="shrink-0 font-medium text-red-600 hover:underline"
-              >
-                Delete
-              </button>
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <RoleBadge role={a.createdBy?.role} />
+                {a.createdBy?.name && (
+                  <span className="text-xs text-slate-400">
+                    {a.createdBy.name}
+                  </span>
+                )}
+                <span className="ml-auto inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2.5 py-0.5 text-[0.65rem] font-semibold uppercase tracking-wide text-indigo-700">
+                  <DevoteeIcon className="h-3.5 w-3.5" />
+                  For Students
+                </span>
+              </div>
             </li>
           ))}
         </ul>
