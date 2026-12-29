@@ -6,7 +6,12 @@ import Loader from "../../components/common/Loader";
 import ErrorMessage from "../../components/common/ErrorMessage";
 import FormField from "../../components/common/FormField";
 import { facultySidebarItems } from "../../components/faculty/FacultySidebarItems";
-import { getMyCourses, createCourse, updateCourse } from "../../api/courses";
+import {
+  getMyCourses,
+  createCourse,
+  updateCourse,
+  getCourseStudents,
+} from "../../api/courses";
 import { useToast } from "../../components/common/Toast";
 
 export default function MyCourses() {
@@ -17,6 +22,9 @@ export default function MyCourses() {
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState({ name: "", description: "" });
   const [submitting, setSubmitting] = useState(false);
+  const [expanded, setExpanded] = useState(null);
+  const [studentsByCourse, setStudentsByCourse] = useState({});
+  const [loadingStudents, setLoadingStudents] = useState(false);
 
   const load = () =>
     getMyCourses()
@@ -44,6 +52,25 @@ export default function MyCourses() {
       setError(err.message);
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const toggleStudents = async (course) => {
+    if (expanded === course._id) {
+      setExpanded(null);
+      return;
+    }
+    setExpanded(course._id);
+    if (!studentsByCourse[course._id]) {
+      setLoadingStudents(true);
+      try {
+        const data = await getCourseStudents(course._id);
+        setStudentsByCourse((prev) => ({ ...prev, [course._id]: data.students }));
+      } catch (err) {
+        showToast(err.message, "error");
+      } finally {
+        setLoadingStudents(false);
+      }
     }
   };
 
@@ -115,30 +142,57 @@ export default function MyCourses() {
           {courses.map((c) => (
             <li
               key={c._id}
-              className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm"
+              className="rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm"
             >
-              <div>
-                <p className="font-medium text-slate-800">
-                  {c.name}
-                  {!c.isActive && (
-                    <span className="ml-2 rounded-full bg-slate-100 px-2 py-0.5 text-[0.65rem] font-semibold uppercase tracking-wide text-slate-500">
-                      Inactive
-                    </span>
-                  )}
-                </p>
-                {c.description && <p className="text-xs text-slate-500">{c.description}</p>}
-                <p className="text-xs text-slate-400">{c.studentCount} student(s) enrolled</p>
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <p className="font-medium text-slate-800">
+                    {c.name}
+                    {!c.isActive && (
+                      <span className="ml-2 rounded-full bg-slate-100 px-2 py-0.5 text-[0.65rem] font-semibold uppercase tracking-wide text-slate-500">
+                        Inactive
+                      </span>
+                    )}
+                  </p>
+                  {c.description && <p className="text-xs text-slate-500">{c.description}</p>}
+                  <button
+                    onClick={() => toggleStudents(c)}
+                    className="mt-0.5 text-xs font-medium text-indigo-600 hover:underline"
+                  >
+                    {c.studentCount} student{c.studentCount === 1 ? "" : "s"} enrolled
+                    {c.studentCount > 0 ? (expanded === c._id ? " · hide" : " · view names") : ""}
+                  </button>
+                </div>
+                <button
+                  onClick={() => toggleActive(c)}
+                  className={`shrink-0 rounded-lg px-3 py-1.5 text-sm font-medium ${
+                    c.isActive
+                      ? "border border-slate-300 text-slate-700 hover:bg-slate-50"
+                      : "bg-slate-900 text-white hover:bg-slate-800"
+                  }`}
+                >
+                  {c.isActive ? "Deactivate" : "Reactivate"}
+                </button>
               </div>
-              <button
-                onClick={() => toggleActive(c)}
-                className={`rounded-lg px-3 py-1.5 text-sm font-medium ${
-                  c.isActive
-                    ? "border border-slate-300 text-slate-700 hover:bg-slate-50"
-                    : "bg-slate-900 text-white hover:bg-slate-800"
-                }`}
-              >
-                {c.isActive ? "Deactivate" : "Reactivate"}
-              </button>
+
+              {expanded === c._id && (
+                <div className="mt-3 border-t border-slate-100 pt-3">
+                  {loadingStudents && !studentsByCourse[c._id] ? (
+                    <Loader />
+                  ) : studentsByCourse[c._id]?.length ? (
+                    <ul className="space-y-1.5">
+                      {studentsByCourse[c._id].map((s) => (
+                        <li key={s._id} className="flex items-center justify-between text-xs">
+                          <span className="font-medium text-slate-700">{s.name}</span>
+                          <span className="text-slate-400">{s.email}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="text-xs text-slate-400">No students enrolled yet.</p>
+                  )}
+                </div>
+              )}
             </li>
           ))}
         </ul>

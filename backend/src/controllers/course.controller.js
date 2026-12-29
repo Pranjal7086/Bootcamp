@@ -52,6 +52,22 @@ export async function updateCourse(req, res) {
   res.json({ course });
 }
 
+// GET /api/courses/:id/students  (faculty, owner only) — the students
+// currently enrolled in one of this faculty member's own courses.
+export async function listCourseStudents(req, res) {
+  const course = await Course.findById(req.params.id);
+  if (!course) return res.status(404).json({ message: "Course not found" });
+  if (course.faculty.toString() !== req.user.id) {
+    return res.status(403).json({ message: "Forbidden" });
+  }
+
+  const students = await User.find({ role: "student", course: course._id })
+    .select("name email createdAt")
+    .sort({ name: 1 });
+
+  res.json({ students });
+}
+
 // GET /api/courses  (admin only) — every course, for oversight when
 // setting up registration codes or reviewing the bootcamp as a whole.
 export async function listAllCourses(req, res) {
