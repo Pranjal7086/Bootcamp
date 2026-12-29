@@ -17,7 +17,7 @@ export const AVATAR_OPTIONS = [
 const VALID_KEYS = new Set(AVATAR_OPTIONS.map((o) => o.key));
 
 export function AvatarIcon({ avatar, className = "h-5 w-5" }) {
-  const key = VALID_KEYS.has(avatar) ? avatar : "hanuman";
+  const key = VALID_KEYS.has(avatar) ? avatar : "arjuna";
   const label = AVATAR_OPTIONS.find((o) => o.key === key)?.label ?? "Avatar";
   return (
     <img

@@ -18,6 +18,7 @@ import StudentAnnouncements from "./pages/student/StudentAnnouncements";
 import StudentQuizzes from "./pages/student/StudentQuizzes";
 import QuizAttempt from "./pages/student/QuizAttempt";
 import StudentResults from "./pages/student/StudentResults";
+import MyAvatar from "./pages/student/MyAvatar";
 
 import FacultyDashboard from "./pages/faculty/FacultyDashboard";
 import UploadMaterial from "./pages/faculty/UploadMaterial";
@@ -56,6 +57,7 @@ export default function App() {
           <Route path="/student/quizzes" element={<StudentQuizzes />} />
           <Route path="/student/quizzes/:id" element={<QuizAttempt />} />
           <Route path="/student/results" element={<StudentResults />} />
+          <Route path="/student/avatar" element={<MyAvatar />} />
         </Route>
 
         {/* Faculty */}

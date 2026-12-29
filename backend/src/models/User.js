@@ -38,7 +38,7 @@ const userSchema = new Schema(
     // Student only: a personal avatar, chosen from a fixed set of
     // devotee-inspired icons (see frontend AvatarCatalog). Stored as
     // the icon's key, e.g. "gopa" — null until the student picks one.
-    avatar: { type: String, default: null },
+    avatar: { type: String, default: "arjuna" },
   },
   { timestamps: true }
 );

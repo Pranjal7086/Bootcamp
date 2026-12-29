@@ -10,7 +10,7 @@ function publicUser(user) {
     email: user.email,
     role: user.role,
     isApproved: user.isApproved,
-    avatar: user.avatar ?? null,
+    avatar: user.avatar ?? "arjuna",
   };
 }
 
