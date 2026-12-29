@@ -17,6 +17,12 @@ function publicUser(user) {
         : user.role === "admin"
         ? "bhishma"
         : "arjuna"),
+    // Student only: the course they're enrolled in, if `user.course`
+    // was populated by the caller. Null if not enrolled (or n/a).
+    course:
+      user.course && user.course.name
+        ? { id: user.course._id, name: user.course.name }
+        : null,
   };
 }
 
@@ -77,7 +83,7 @@ export async function registerStudent(req, res) {
 
   const code = await BootcampRegistrationCode.findOne({
     code: registrationCode.toUpperCase().trim(),
-  });
+  }).populate("course", "name");
   if (!code || !code.isUsable()) {
     return res.status(400).json({ message: "Invalid or expired registration code" });
   }
@@ -89,7 +95,9 @@ export async function registerStudent(req, res) {
     passwordHash,
     role: "student",
     registrationCodeUsed: code._id,
+    course: code.course ?? null,
   });
+  user.course = code.course ?? null; // keep populated doc for the response below
 
   code.usesCount += 1;
   await code.save();
@@ -138,9 +146,9 @@ function loginAs(role) {
       return res.status(400).json({ message: "email and password are required" });
     }
 
-    const user = await User.findOne({ email: email.toLowerCase(), role }).select(
-      "+passwordHash"
-    );
+    const user = await User.findOne({ email: email.toLowerCase(), role })
+      .select("+passwordHash")
+      .populate("course", "name");
     if (!user) {
       return res.status(401).json({ message: "Invalid email or password" });
     }
@@ -173,7 +181,7 @@ export async function logout(req, res) {
 
 // GET /api/auth/me
 export async function getMe(req, res) {
-  const user = await User.findById(req.user.id);
+  const user = await User.findById(req.user.id).populate("course", "name");
   if (!user) return res.status(401).json({ message: "Not authenticated" });
   res.json({ user: publicUser(user) });
 }

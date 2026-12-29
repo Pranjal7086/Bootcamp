@@ -94,7 +94,10 @@ export default function ManageUsers() {
                 <AvatarBadge avatar={u.avatar} role={u.role} size="h-9 w-9" />
                 <div>
                   <p className="font-medium text-slate-800">{u.name}</p>
-                  <p className="text-xs text-slate-400">{u.email}</p>
+                  <p className="text-xs text-slate-400">
+                    {u.email}
+                    {u.course?.name ? ` · ${u.course.name}` : ""}
+                  </p>
                 </div>
               </div>
 

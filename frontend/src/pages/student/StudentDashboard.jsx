@@ -68,7 +68,11 @@ export default function StudentDashboard() {
     <DashboardLayout title="Student" items={studentSidebarItems}>
       <PageHeader
         title={`Welcome back${user?.name ? ", " + user.name.split(" ")[0] : ""}`}
-        description="Here's what's new in the bootcamp."
+        description={
+          user?.course?.name
+            ? `Here's what's new in ${user.course.name}.`
+            : "Here's what's new in the bootcamp."
+        }
       />
 
       <AvatarSummary />

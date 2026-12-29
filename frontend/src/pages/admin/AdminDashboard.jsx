@@ -28,8 +28,9 @@ export default function AdminDashboard() {
       ) : error ? (
         <ErrorMessage message={error} />
       ) : (
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <StatCard label="Registered students" value={stats.registeredStudents} />
+          <StatCard label="Active courses" value={stats.activeCourses} />
           <StatCard label="Pending faculty approvals" value={stats.pendingFacultyApprovals} />
           <StatCard label="Active registration codes" value={stats.activeRegistrationCodes} />
         </div>

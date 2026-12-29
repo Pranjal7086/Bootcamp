@@ -8,6 +8,8 @@ import announcementRoutes from "./announcement.routes.js";
 import adminRoutes from "./admin.routes.js";
 import facultyRoutes from "./faculty.routes.js";
 import studentRoutes from "./student.routes.js";
+import courseRoutes from "./course.routes.js";
+import registrationCodeRoutes from "./registrationCode.routes.js";
 
 const router = Router();
 
@@ -20,5 +22,7 @@ router.use("/announcements", announcementRoutes);
 router.use("/admin", adminRoutes);
 router.use("/faculty", facultyRoutes);
 router.use("/student", studentRoutes);
+router.use("/courses", courseRoutes);
+router.use("/registration-codes", registrationCodeRoutes);
 
 export default router;

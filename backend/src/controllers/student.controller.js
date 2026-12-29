@@ -4,9 +4,10 @@ import QuizResult from "../models/QuizResult.js";
 
 // GET /api/student/stats
 export async function studentStats(req, res) {
+  const course = req.user.course;
   const [materialCount, openQuizCount, results] = await Promise.all([
-    StudyMaterial.countDocuments(),
-    Quiz.countDocuments({ published: true }),
+    course ? StudyMaterial.countDocuments({ course }) : 0,
+    course ? Quiz.countDocuments({ published: true, course }) : 0,
     QuizResult.find({ student: req.user.id }).select("score totalPoints"),
   ]);
 

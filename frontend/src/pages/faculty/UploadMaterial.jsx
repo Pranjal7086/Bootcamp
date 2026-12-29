@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import DashboardLayout from "../../components/common/DashboardLayout";
 import PageHeader from "../../components/common/PageHeader";
 import EmptyState from "../../components/common/EmptyState";
@@ -7,6 +8,7 @@ import ErrorMessage from "../../components/common/ErrorMessage";
 import FormField from "../../components/common/FormField";
 import { facultySidebarItems } from "../../components/faculty/FacultySidebarItems";
 import { getMaterials, uploadMaterial, deleteMaterial } from "../../api/materials";
+import { getMyCourses } from "../../api/courses";
 import { useToast } from "../../components/common/Toast";
 
 const TYPES = [
@@ -20,6 +22,7 @@ const TYPES = [
 export default function UploadMaterial() {
   const { showToast } = useToast();
   const [materials, setMaterials] = useState([]);
+  const [courses, setCourses] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -30,12 +33,17 @@ export default function UploadMaterial() {
     category: "",
     type: "pdf",
     externalLink: "",
+    course: "",
   });
   const [file, setFile] = useState(null);
 
   const load = () =>
-    getMaterials()
-      .then((data) => setMaterials(data.materials))
+    Promise.all([getMaterials(), getMyCourses()])
+      .then(([materialsData, coursesData]) => {
+        setMaterials(materialsData.materials);
+        setCourses(coursesData.courses);
+        setForm((f) => (f.course ? f : { ...f, course: coursesData.courses[0]?._id ?? "" }));
+      })
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false));
 
@@ -51,11 +59,14 @@ export default function UploadMaterial() {
     setError("");
     setSubmitting(true);
     try {
+      if (!form.course) throw new Error("Please choose a course");
+
       const fd = new FormData();
       fd.append("title", form.title);
       fd.append("description", form.description);
       fd.append("category", form.category || "General");
       fd.append("type", form.type);
+      fd.append("course", form.course);
       if (form.type === "link") {
         fd.append("externalLink", form.externalLink);
       } else if (file) {
@@ -66,7 +77,14 @@ export default function UploadMaterial() {
 
       await uploadMaterial(fd);
       showToast("Material uploaded");
-      setForm({ title: "", description: "", category: "", type: "pdf", externalLink: "" });
+      setForm((f) => ({
+        title: "",
+        description: "",
+        category: "",
+        type: "pdf",
+        externalLink: "",
+        course: f.course,
+      }));
       setFile(null);
       e.target.reset();
       load();
@@ -87,6 +105,29 @@ export default function UploadMaterial() {
     }
   };
 
+  if (!loading && courses.length === 0) {
+    return (
+      <DashboardLayout title="Faculty" items={facultySidebarItems}>
+        <PageHeader
+          title="Study Materials"
+          description="Upload PDFs, documents, images, or add external links for students."
+        />
+        <EmptyState
+          title="You don't have a course yet"
+          description="Create a course first, then come back here to upload materials for it."
+          action={
+            <Link
+              to="/faculty/courses"
+              className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+            >
+              Go to My Courses
+            </Link>
+          }
+        />
+      </DashboardLayout>
+    );
+  }
+
   return (
     <DashboardLayout title="Faculty" items={facultySidebarItems}>
       <PageHeader
@@ -99,6 +140,22 @@ export default function UploadMaterial() {
         className="mb-8 space-y-4 rounded-xl border border-slate-200 bg-white p-5"
       >
         <ErrorMessage message={error} />
+        <label className="block">
+          <span className="mb-1 block text-sm font-medium text-slate-700">Course</span>
+          <select
+            name="course"
+            value={form.course}
+            onChange={onChange}
+            required
+            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+          >
+            {courses.map((c) => (
+              <option key={c._id} value={c._id}>
+                {c.name}
+              </option>
+            ))}
+          </select>
+        </label>
         <div className="grid gap-4 sm:grid-cols-2">
           <FormField label="Title" name="title" value={form.title} onChange={onChange} required />
           <FormField label="Category" name="category" value={form.category} onChange={onChange} placeholder="General" />
@@ -170,6 +227,7 @@ export default function UploadMaterial() {
                 <p className="font-medium text-slate-800">{m.title}</p>
                 <p className="text-xs text-slate-400">
                   {m.category} • {m.type}
+                  {m.course?.name ? ` • ${m.course.name}` : ""}
                 </p>
               </div>
               <button

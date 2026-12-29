@@ -15,10 +15,16 @@ const studyMaterialSchema = new Schema(
     fileUrl: { type: String, required: true },
     category: { type: String, trim: true, default: "General" },
     uploadedBy: { type: Schema.Types.ObjectId, ref: "User", required: true },
+
+    // Which course this material belongs to. Not required at the
+    // schema level (pre-existing materials predate courses), but every
+    // newly uploaded material must have one — enforced in the controller.
+    course: { type: Schema.Types.ObjectId, ref: "Course", default: null },
   },
   { timestamps: true }
 );
 
 studyMaterialSchema.index({ category: 1 });
+studyMaterialSchema.index({ course: 1 });
 
 export default mongoose.model("StudyMaterial", studyMaterialSchema);

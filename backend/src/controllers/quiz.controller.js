@@ -1,19 +1,26 @@
 import Quiz from "../models/Quiz.js";
 import QuizResult from "../models/QuizResult.js";
+import Course from "../models/Course.js";
 import { gradeQuiz } from "../utils/gradeQuiz.js";
 import { sanitizeQuizForStudent } from "../utils/sanitizeQuiz.js";
 
-// GET /api/quizzes
-// Students only ever see published quizzes; faculty see their own
-// (published and drafts).
+// GET /api/quizzes  (query ?course= for faculty)
+// Students only ever see published quizzes in their own enrolled
+// course; faculty see their own (published and drafts), across all
+// courses they own or scoped to one via ?course=.
 export async function listQuizzes(req, res) {
-  const filter =
-    req.user.role === "student"
-      ? { published: true }
-      : { createdBy: req.user.id };
+  let filter;
+  if (req.user.role === "student") {
+    if (!req.user.course) return res.json({ quizzes: [] });
+    filter = { published: true, course: req.user.course };
+  } else {
+    filter = { createdBy: req.user.id };
+    if (req.query.course) filter.course = req.query.course;
+  }
 
   const quizzes = await Quiz.find(filter)
-    .select("title description published createdAt questions")
+    .select("title description published createdAt questions course")
+    .populate("course", "name")
     .sort({ createdAt: -1 });
 
   if (req.user.role !== "student") {
@@ -57,6 +64,9 @@ export async function getQuiz(req, res) {
     if (!quiz.published) {
       return res.status(403).json({ message: "This quiz isn't available" });
     }
+    if (!req.user.course || quiz.course?.toString() !== req.user.course) {
+      return res.status(403).json({ message: "This quiz isn't available" });
+    }
     const existing = await QuizResult.findOne({
       quiz: quiz._id,
       student: req.user.id,
@@ -76,16 +86,23 @@ export async function getQuiz(req, res) {
 }
 
 // POST /api/quizzes  (faculty only)
-// Body: { title, description, questions: [...] }
+// Body: { title, description, questions: [...], course }
 export async function createQuiz(req, res) {
-  const { title, description, questions } = req.body;
+  const { title, description, questions, course: courseId } = req.body;
   if (!title) return res.status(400).json({ message: "title is required" });
+  if (!courseId) return res.status(400).json({ message: "course is required" });
+
+  const course = await Course.findOne({ _id: courseId, faculty: req.user.id });
+  if (!course) {
+    return res.status(403).json({ message: "You don't own that course" });
+  }
 
   const quiz = await Quiz.create({
     title,
     description,
     questions: questions || [],
     createdBy: req.user.id,
+    course: course._id,
   });
   res.status(201).json({ quiz });
 }
@@ -127,6 +144,9 @@ export async function submitQuiz(req, res) {
   const quiz = await Quiz.findById(req.params.id);
   if (!quiz || !quiz.published) {
     return res.status(404).json({ message: "Quiz not found" });
+  }
+  if (!req.user.course || quiz.course?.toString() !== req.user.course) {
+    return res.status(403).json({ message: "This quiz isn't available" });
   }
 
   const existing = await QuizResult.findOne({

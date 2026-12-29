@@ -11,6 +11,12 @@ const bootcampRegistrationCodeSchema = new Schema(
       uppercase: true,
       trim: true,
     },
+    // Which course this code enrolls a student into. Not required at
+    // the schema level (so pre-existing codes created before courses
+    // existed keep working), but every newly created code must have
+    // one — enforced in the controller.
+    course: { type: Schema.Types.ObjectId, ref: "Course", default: null },
+
     isActive: { type: Boolean, default: true },
     // null/undefined = unlimited uses
     maxUses: { type: Number, default: null },

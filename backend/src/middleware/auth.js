@@ -15,3 +15,18 @@ export function requireAuth(req, res, next) {
     return res.status(401).json({ message: "Invalid or expired session" });
   }
 }
+
+// For routes that stay reachable while logged out (e.g. the homepage's
+// public announcements preview) but should still recognize a logged-in
+// visitor so their content can be scoped to them. Never blocks the
+// request — a missing or invalid token just leaves req.user unset.
+export function optionalAuth(req, res, next) {
+  const token = req.cookies?.token;
+  if (!token) return next();
+  try {
+    req.user = jwt.verify(token, process.env.JWT_SECRET);
+  } catch {
+    // ignore — treat as anonymous
+  }
+  next();
+}

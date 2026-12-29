@@ -80,6 +80,7 @@ export default function ManageQuizzes() {
                 <p className="text-xs text-slate-400">
                   {q.questions.length} question{q.questions.length === 1 ? "" : "s"} •{" "}
                   {q.published ? "Published" : "Draft"}
+                  {q.course?.name ? ` • ${q.course.name}` : ""}
                 </p>
               </div>
               <div className="flex items-center gap-3">

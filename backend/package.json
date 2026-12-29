@@ -9,6 +9,7 @@
     "start": "node src/server.js",
     "seed:admin": "node src/scripts/seedAdmin.js",
     "seed:course": "node src/scripts/seedCourseContent.js",
+    "migrate:default-course": "node src/scripts/migrateDefaultCourse.js",
     "test": "node --test src/**/*.test.js"
   },
   "keywords": [],

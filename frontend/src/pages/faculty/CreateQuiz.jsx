@@ -1,11 +1,13 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { useNavigate, Link } from "react-router-dom";
 import DashboardLayout from "../../components/common/DashboardLayout";
 import PageHeader from "../../components/common/PageHeader";
 import ErrorMessage from "../../components/common/ErrorMessage";
+import EmptyState from "../../components/common/EmptyState";
 import FormField from "../../components/common/FormField";
 import { facultySidebarItems } from "../../components/faculty/FacultySidebarItems";
 import { createQuiz } from "../../api/quizzes";
+import { getMyCourses } from "../../api/courses";
 import { useToast } from "../../components/common/Toast";
 
 function emptyQuestion(type) {
@@ -35,6 +37,19 @@ export default function CreateQuiz() {
   const [questions, setQuestions] = useState([]);
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [courses, setCourses] = useState([]);
+  const [course, setCourse] = useState("");
+  const [loadingCourses, setLoadingCourses] = useState(true);
+
+  useEffect(() => {
+    getMyCourses()
+      .then((data) => {
+        setCourses(data.courses);
+        setCourse(data.courses[0]?._id ?? "");
+      })
+      .catch((err) => setError(err.message))
+      .finally(() => setLoadingCourses(false));
+  }, []);
 
   const addQuestion = (type) => setQuestions((qs) => [...qs, emptyQuestion(type)]);
   const removeQuestion = (idx) => setQuestions((qs) => qs.filter((_, i) => i !== idx));
@@ -42,6 +57,7 @@ export default function CreateQuiz() {
     setQuestions((qs) => qs.map((q, i) => (i === idx ? { ...q, ...patch } : q)));
 
   const validate = () => {
+    if (!course) return "Choose which course this quiz belongs to.";
     if (!title.trim()) return "Give the quiz a title.";
     if (questions.length === 0) return "Add at least one question.";
     for (const q of questions) {
@@ -69,7 +85,7 @@ export default function CreateQuiz() {
     setError("");
     setSubmitting(true);
     try {
-      await createQuiz({ title, description, questions, published });
+      await createQuiz({ title, description, questions, published, course });
       showToast(published ? "Quiz published" : "Quiz saved as draft");
       navigate("/faculty/quizzes");
     } catch (err) {
@@ -78,6 +94,29 @@ export default function CreateQuiz() {
       setSubmitting(false);
     }
   };
+
+  if (!loadingCourses && courses.length === 0) {
+    return (
+      <DashboardLayout title="Faculty" items={facultySidebarItems}>
+        <PageHeader
+          title="Create Quiz"
+          description="Add multiple choice, fill-in-the-blank, or matching questions."
+        />
+        <EmptyState
+          title="You don't have a course yet"
+          description="Create a course first, then come back here to build a quiz for it."
+          action={
+            <Link
+              to="/faculty/courses"
+              className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+            >
+              Go to My Courses
+            </Link>
+          }
+        />
+      </DashboardLayout>
+    );
+  }
 
   return (
     <DashboardLayout title="Faculty" items={facultySidebarItems}>
@@ -89,6 +128,21 @@ export default function CreateQuiz() {
       <ErrorMessage message={error} />
 
       <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-5">
+        <label className="block">
+          <span className="mb-1 block text-sm font-medium text-slate-700">Course</span>
+          <select
+            value={course}
+            onChange={(e) => setCourse(e.target.value)}
+            required
+            className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+          >
+            {courses.map((c) => (
+              <option key={c._id} value={c._id}>
+                {c.name}
+              </option>
+            ))}
+          </select>
+        </label>
         <FormField label="Quiz title" value={title} onChange={(e) => setTitle(e.target.value)} required />
         <FormField
           label="Description (optional)"

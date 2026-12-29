@@ -42,8 +42,15 @@ const quizSchema = new Schema(
     questions: { type: [questionSchema], default: [] },
     published: { type: Boolean, default: false },
     createdBy: { type: Schema.Types.ObjectId, ref: "User", required: true },
+
+    // Which course this quiz belongs to. Not required at the schema
+    // level (pre-existing quizzes predate courses), but every newly
+    // created quiz must have one — enforced in the controller.
+    course: { type: Schema.Types.ObjectId, ref: "Course", default: null },
   },
   { timestamps: true }
 );
+
+quizSchema.index({ course: 1 });
 
 export default mongoose.model("Quiz", quizSchema);

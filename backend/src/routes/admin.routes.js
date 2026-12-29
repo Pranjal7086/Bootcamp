@@ -6,9 +6,6 @@ import {
   listPendingFaculty,
   approveFaculty,
   rejectFaculty,
-  listRegistrationCodes,
-  createRegistrationCode,
-  updateRegistrationCode,
   adminStats,
   listUsers,
   deleteUser,
@@ -23,10 +20,6 @@ router.get("/stats", asyncHandler(adminStats));
 router.get("/faculty/pending", asyncHandler(listPendingFaculty));
 router.patch("/faculty/:id/approve", asyncHandler(approveFaculty));
 router.delete("/faculty/:id", asyncHandler(rejectFaculty));
-
-router.get("/registration-codes", asyncHandler(listRegistrationCodes));
-router.post("/registration-codes", asyncHandler(createRegistrationCode));
-router.patch("/registration-codes/:id", asyncHandler(updateRegistrationCode));
 
 router.get("/users", asyncHandler(listUsers));
 router.delete("/users/:id", asyncHandler(deleteUser));

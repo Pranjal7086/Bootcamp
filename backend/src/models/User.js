@@ -35,6 +35,15 @@ const userSchema = new Schema(
       default: null,
     },
 
+    // Student only: the course they're enrolled in — set automatically
+    // from the registration code's course at signup. A student belongs
+    // to exactly one course at a time.
+    course: {
+      type: Schema.Types.ObjectId,
+      ref: "Course",
+      default: null,
+    },
+
     // Student/faculty: a personal avatar, chosen from a fixed set of
     // devotee-inspired icons (see frontend AvatarCatalog). Stored as
     // the icon's key, e.g. "arjuna" (students) or "balaram" (faculty).
@@ -51,5 +60,6 @@ const userSchema = new Schema(
 );
 
 userSchema.index({ role: 1, isApproved: 1 });
+userSchema.index({ course: 1 });
 
 export default mongoose.model("User", userSchema);

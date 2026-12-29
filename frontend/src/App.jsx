@@ -27,8 +27,11 @@ import CreateQuiz from "./pages/faculty/CreateQuiz";
 import FacultyAnnouncements from "./pages/faculty/FacultyAnnouncements";
 import StudentResultsOverview from "./pages/faculty/StudentResultsOverview";
 import FacultyMyAvatar from "./pages/faculty/MyAvatar";
+import MyCourses from "./pages/faculty/MyCourses";
+import FacultyRegistrationCodes from "./pages/faculty/FacultyRegistrationCodes";
 
 import AdminDashboard from "./pages/admin/AdminDashboard";
+import AdminCourses from "./pages/admin/AdminCourses";
 import FacultyApprovals from "./pages/admin/FacultyApprovals";
 import RegistrationCodes from "./pages/admin/RegistrationCodes";
 import AdminAnnouncements from "./pages/admin/AdminAnnouncements";
@@ -76,11 +79,17 @@ export default function App() {
             element={<StudentResultsOverview />}
           />
           <Route path="/faculty/avatar" element={<FacultyMyAvatar />} />
+          <Route path="/faculty/courses" element={<MyCourses />} />
+          <Route
+            path="/faculty/registration-codes"
+            element={<FacultyRegistrationCodes />}
+          />
         </Route>
 
         {/* Admin */}
         <Route element={<RoleRoute allow={["admin"]} />}>
           <Route path="/admin/dashboard" element={<AdminDashboard />} />
+          <Route path="/admin/courses" element={<AdminCourses />} />
           <Route
             path="/admin/faculty-approvals"
             element={<FacultyApprovals />}

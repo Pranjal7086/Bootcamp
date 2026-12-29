@@ -1,6 +1,7 @@
 import User from "../models/User.js";
 import BootcampRegistrationCode from "../models/BootcampRegistrationCode.js";
 import QuizResult from "../models/QuizResult.js";
+import Course from "../models/Course.js";
 
 // GET /api/admin/faculty/pending
 export async function listPendingFaculty(req, res) {
@@ -32,38 +33,6 @@ export async function rejectFaculty(req, res) {
   res.json({ message: "Faculty request rejected" });
 }
 
-// GET /api/admin/registration-codes
-export async function listRegistrationCodes(req, res) {
-  const codes = await BootcampRegistrationCode.find().sort({ createdAt: -1 });
-  res.json({ codes });
-}
-
-// POST /api/admin/registration-codes
-// Body: { code, maxUses? }
-export async function createRegistrationCode(req, res) {
-  const { code, maxUses } = req.body;
-  if (!code) return res.status(400).json({ message: "code is required" });
-
-  const created = await BootcampRegistrationCode.create({
-    code,
-    maxUses: maxUses ?? null,
-    createdBy: req.user.id,
-  });
-  res.status(201).json({ code: created });
-}
-
-// PATCH /api/admin/registration-codes/:id  (toggle isActive)
-export async function updateRegistrationCode(req, res) {
-  const { isActive } = req.body;
-  const code = await BootcampRegistrationCode.findByIdAndUpdate(
-    req.params.id,
-    { ...(isActive !== undefined && { isActive }) },
-    { new: true }
-  );
-  if (!code) return res.status(404).json({ message: "Code not found" });
-  res.json({ code });
-}
-
 // GET /api/admin/users?role=student|faculty
 // Lists students (all) or faculty (approved only — pending ones have
 // their own dedicated approve/reject flow above).
@@ -75,7 +44,8 @@ export async function listUsers(req, res) {
 
   const filter = role === "faculty" ? { role, isApproved: true } : { role };
   const users = await User.find(filter)
-    .select("name email role isApproved createdAt avatar")
+    .select("name email role isApproved createdAt avatar course")
+    .populate("course", "name")
     .sort({ createdAt: -1 });
 
   res.json({ users });
@@ -105,14 +75,17 @@ export async function deleteUser(req, res) {
 
 // GET /api/admin/stats
 export async function adminStats(req, res) {
-  const [studentCount, pendingFacultyCount, activeCodeCount] = await Promise.all([
-    User.countDocuments({ role: "student" }),
-    User.countDocuments({ role: "faculty", isApproved: false }),
-    BootcampRegistrationCode.countDocuments({ isActive: true }),
-  ]);
+  const [studentCount, pendingFacultyCount, activeCodeCount, activeCourseCount] =
+    await Promise.all([
+      User.countDocuments({ role: "student" }),
+      User.countDocuments({ role: "faculty", isApproved: false }),
+      BootcampRegistrationCode.countDocuments({ isActive: true }),
+      Course.countDocuments({ isActive: true }),
+    ]);
   res.json({
     registeredStudents: studentCount,
     pendingFacultyApprovals: pendingFacultyCount,
     activeRegistrationCodes: activeCodeCount,
+    activeCourses: activeCourseCount,
   });
 }

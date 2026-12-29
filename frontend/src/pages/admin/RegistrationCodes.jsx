@@ -10,21 +10,26 @@ import {
   getRegistrationCodes,
   createRegistrationCode,
   updateRegistrationCode,
-} from "../../api/admin";
+} from "../../api/registrationCodes";
+import { getAllCourses } from "../../api/courses";
 import { useToast } from "../../components/common/Toast";
 
 export default function RegistrationCodes() {
   const { showToast } = useToast();
   const [codes, setCodes] = useState([]);
+  const [courses, setCourses] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [showForm, setShowForm] = useState(false);
-  const [form, setForm] = useState({ code: "", maxUses: "" });
+  const [form, setForm] = useState({ code: "", maxUses: "", course: "" });
   const [submitting, setSubmitting] = useState(false);
 
   const load = () =>
-    getRegistrationCodes()
-      .then((data) => setCodes(data.codes))
+    Promise.all([getRegistrationCodes(), getAllCourses()])
+      .then(([codesData, coursesData]) => {
+        setCodes(codesData.codes);
+        setCourses(coursesData.courses);
+      })
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false));
 
@@ -37,13 +42,18 @@ export default function RegistrationCodes() {
   const onSubmit = async (e) => {
     e.preventDefault();
     setError("");
+    if (!form.course) {
+      setError("Please choose a course for this code");
+      return;
+    }
     setSubmitting(true);
     try {
       await createRegistrationCode({
         code: form.code,
         maxUses: form.maxUses ? Number(form.maxUses) : null,
+        course: form.course,
       });
-      setForm({ code: "", maxUses: "" });
+      setForm({ code: "", maxUses: "", course: "" });
       setShowForm(false);
       showToast("Registration code created");
       load();
@@ -67,7 +77,7 @@ export default function RegistrationCodes() {
     <DashboardLayout title="Admin" items={adminSidebarItems}>
       <PageHeader
         title="Registration Codes"
-        description="Manage the codes students need to register for the bootcamp."
+        description="Manage the codes students use to register — each one enrolls them into a specific course."
         action={
           <button
             onClick={() => setShowForm((s) => !s)}
@@ -103,6 +113,23 @@ export default function RegistrationCodes() {
               placeholder="Unlimited"
             />
           </div>
+          <label className="block">
+            <span className="mb-1 block text-sm font-medium text-slate-700">Course</span>
+            <select
+              name="course"
+              value={form.course}
+              onChange={onChange}
+              required
+              className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+            >
+              <option value="">Select a course...</option>
+              {courses.map((c) => (
+                <option key={c._id} value={c._id}>
+                  {c.name} — {c.faculty?.name}
+                </option>
+              ))}
+            </select>
+          </label>
           <button
             type="submit"
             disabled={submitting}
@@ -118,7 +145,7 @@ export default function RegistrationCodes() {
       ) : codes.length === 0 ? (
         <EmptyState
           title="No registration codes yet"
-          description="Create a code to let students register for this bootcamp."
+          description="Create a code to let students register for a course."
         />
       ) : (
         <ul className="space-y-2">
@@ -131,6 +158,7 @@ export default function RegistrationCodes() {
                 <p className="font-mono font-medium text-slate-800">{c.code}</p>
                 <p className="text-xs text-slate-400">
                   {c.usesCount} used{c.maxUses ? ` / ${c.maxUses} max` : " (unlimited)"}
+                  {c.course?.name ? ` · ${c.course.name}` : ""}
                 </p>
               </div>
               <button
