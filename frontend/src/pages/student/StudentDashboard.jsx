@@ -62,8 +62,8 @@ function AvatarPicker() {
                 user?.avatar === opt.key ? "bg-indigo-50 ring-1 ring-indigo-300" : ""
               }`}
             >
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-indigo-50 text-indigo-600">
-                <AvatarIcon avatar={opt.key} className="h-6 w-6" />
+              <span className="flex h-14 w-14 items-center justify-center overflow-hidden rounded-full bg-white ring-1 ring-slate-200">
+                <AvatarIcon avatar={opt.key} className="h-full w-full" />
               </span>
               <span className="text-xs font-medium text-slate-600">
                 {saving === opt.key ? "Saving..." : opt.label}
