@@ -42,6 +42,20 @@ const SCHEDULE = [
     color: "from-blue-900 to-blue-700",
   },
   {
+    label: "Session 6",
+    title: "Professional English I",
+    detail: "Group discussions, extempore speaking, email writing, and interview preparation.",
+    icon: "users",
+    color: "from-blue-900 to-blue-700",
+  },
+  {
+    label: "Session 7",
+    title: "Professional English II",
+    detail: "Presentation skills and confident self-introductions.",
+    icon: "presentation",
+    color: "from-blue-900 to-blue-700",
+  },
+  {
     label: "Special Session",
     title: "Pronunciation",
     detail: "The schwa sound, American English, and professional vocabulary.",
@@ -84,6 +98,20 @@ const ICONS = {
       strokeLinecap="round"
       strokeLinejoin="round"
       d="M12 18.75a6 6 0 0 0 6-6v-1.5m-6 7.5a6 6 0 0 1-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 0 1-3-3V4.5a3 3 0 1 1 6 0v8.25a3 3 0 0 1-3 3Z"
+    />
+  ),
+  users: (
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="M18 18.72a9.094 9.094 0 0 0 3.741-.479 3 3 0 0 0-4.682-2.72m.94 3.198.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0 1 12 21c-2.17 0-4.207-.576-5.963-1.584a6.062 6.062 0 0 1-.037-.666v-.031m12 0a5.971 5.971 0 0 0-.941-3.197m0 0A5.995 5.995 0 0 0 12 12.75a5.995 5.995 0 0 0-5.058 2.772m0 0a3 3 0 0 0-4.681 2.72 8.986 8.986 0 0 0 3.74.477m.94-3.197a5.971 5.971 0 0 0-.94 3.197M15 6.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm6 3a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Zm-13.5 0a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Z"
+    />
+  ),
+  presentation: (
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      d="M3.75 3v11.25A2.25 2.25 0 0 0 6 16.5h2.25M3.75 3h-1.5m1.5 0h16.5m0 0h1.5m-1.5 0v11.25a2.25 2.25 0 0 1-2.25 2.25h-2.25m-7.5 0h7.5m-7.5 0-1 3.75m8.5-3.75 1 3.75m0 0 .5 2.25m-.5-2.25h-8.5m0 0-.5 2.25M9 12.75l3-3 3 3"
     />
   ),
 };
