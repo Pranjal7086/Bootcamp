@@ -10,7 +10,37 @@ function publicUser(user) {
     email: user.email,
     role: user.role,
     isApproved: user.isApproved,
+    avatar: user.avatar ?? null,
   };
+}
+
+// Keep this in sync with AVATAR_OPTIONS in
+// frontend/src/components/common/AvatarCatalog.jsx
+const AVATAR_KEYS = [
+  "bhakta",
+  "vanara",
+  "gopa",
+  "dhanurdhari",
+  "yogi",
+  "aarti",
+];
+
+// PATCH /api/auth/avatar  (student only)
+// Body: { avatar: "<one of AVATAR_KEYS>" }
+export async function updateAvatar(req, res) {
+  if (req.user.role !== "student") {
+    return res.status(403).json({ message: "Only students can set an avatar" });
+  }
+  const { avatar } = req.body;
+  if (!AVATAR_KEYS.includes(avatar)) {
+    return res.status(400).json({ message: "Not a valid avatar" });
+  }
+  const user = await User.findByIdAndUpdate(
+    req.user.id,
+    { avatar },
+    { new: true }
+  );
+  res.json({ user: publicUser(user) });
 }
 
 // POST /api/auth/register/student

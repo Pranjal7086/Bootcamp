@@ -75,7 +75,7 @@ export async function listUsers(req, res) {
 
   const filter = role === "faculty" ? { role, isApproved: true } : { role };
   const users = await User.find(filter)
-    .select("name email role isApproved createdAt")
+    .select("name email role isApproved createdAt avatar")
     .sort({ createdAt: -1 });
 
   res.json({ users });

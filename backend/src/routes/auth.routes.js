@@ -9,6 +9,7 @@ import {
   loginAdmin,
   logout,
   getMe,
+  updateAvatar,
 } from "../controllers/auth.controller.js";
 
 const router = Router();
@@ -20,5 +21,6 @@ router.post("/login/faculty", asyncHandler(loginFaculty));
 router.post("/login/admin", asyncHandler(loginAdmin));
 router.post("/logout", asyncHandler(logout));
 router.get("/me", requireAuth, asyncHandler(getMe));
+router.patch("/avatar", requireAuth, asyncHandler(updateAvatar));
 
 export default router;

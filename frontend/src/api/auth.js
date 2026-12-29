@@ -22,3 +22,6 @@ export const loginAdmin = (payload) =>
 export const logout = () => api.post("/auth/logout").then((res) => res.data);
 
 export const getCurrentUser = () => api.get("/auth/me").then((res) => res.data);
+
+export const updateAvatar = (avatar) =>
+  api.patch("/auth/avatar", { avatar }).then((res) => res.data);

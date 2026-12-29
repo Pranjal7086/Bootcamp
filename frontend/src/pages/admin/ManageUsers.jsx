@@ -7,6 +7,7 @@ import ErrorMessage from "../../components/common/ErrorMessage";
 import { adminSidebarItems } from "../../components/admin/AdminSidebarItems";
 import { getUsers, deleteUserProfile } from "../../api/admin";
 import { useToast } from "../../components/common/Toast";
+import { AvatarBadge } from "../../components/common/AvatarCatalog";
 
 export default function ManageUsers() {
   const { showToast } = useToast();
@@ -89,9 +90,12 @@ export default function ManageUsers() {
               key={u._id}
               className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm"
             >
-              <div>
-                <p className="font-medium text-slate-800">{u.name}</p>
-                <p className="text-xs text-slate-400">{u.email}</p>
+              <div className="flex items-center gap-3">
+                {u.role === "student" && <AvatarBadge avatar={u.avatar} size="h-9 w-9" />}
+                <div>
+                  <p className="font-medium text-slate-800">{u.name}</p>
+                  <p className="text-xs text-slate-400">{u.email}</p>
+                </div>
               </div>
 
               {confirmId === u._id ? (

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
+import { AvatarBadge } from "./AvatarCatalog";
 
 export default function Navbar() {
   const { user, logout } = useAuth();
@@ -48,8 +49,11 @@ export default function Navbar() {
               <Link to={`/${user.role}/dashboard`} className="hover:text-white">
                 Dashboard
               </Link>
-              <span className="hidden text-blue-300 sm:inline">
-                {user.name}
+              <span className="flex items-center gap-2">
+                {user.role === "student" && (
+                  <AvatarBadge avatar={user.avatar} size="h-7 w-7" tone="dark" />
+                )}
+                <span className="text-blue-300">{user.name}</span>
               </span>
               <button
                 onClick={handleLogout}
@@ -127,8 +131,13 @@ export default function Navbar() {
 
             {user && (
               <>
-                <span className="px-3 py-1 text-xs uppercase tracking-wide text-blue-300">
-                  {user.name}
+                <span className="flex items-center gap-2 px-3 py-1">
+                  {user.role === "student" && (
+                    <AvatarBadge avatar={user.avatar} size="h-7 w-7" tone="dark" />
+                  )}
+                  <span className="text-xs uppercase tracking-wide text-blue-300">
+                    {user.name}
+                  </span>
                 </span>
                 <Link
                   to={`/${user.role}/dashboard`}
