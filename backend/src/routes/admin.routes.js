@@ -10,6 +10,8 @@ import {
   createRegistrationCode,
   updateRegistrationCode,
   adminStats,
+  listUsers,
+  deleteUser,
 } from "../controllers/admin.controller.js";
 
 const router = Router();
@@ -25,5 +27,8 @@ router.delete("/faculty/:id", asyncHandler(rejectFaculty));
 router.get("/registration-codes", asyncHandler(listRegistrationCodes));
 router.post("/registration-codes", asyncHandler(createRegistrationCode));
 router.patch("/registration-codes/:id", asyncHandler(updateRegistrationCode));
+
+router.get("/users", asyncHandler(listUsers));
+router.delete("/users/:id", asyncHandler(deleteUser));
 
 export default router;

@@ -19,3 +19,9 @@ export const createRegistrationCode = (payload) =>
 
 export const updateRegistrationCode = (id, payload) =>
   api.patch(`/admin/registration-codes/${id}`, payload).then((res) => res.data);
+
+export const getUsers = (role) =>
+  api.get("/admin/users", { params: { role } }).then((res) => res.data);
+
+export const deleteUserProfile = (id) =>
+  api.delete(`/admin/users/${id}`).then((res) => res.data);

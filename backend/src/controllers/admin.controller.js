@@ -1,5 +1,6 @@
 import User from "../models/User.js";
 import BootcampRegistrationCode from "../models/BootcampRegistrationCode.js";
+import QuizResult from "../models/QuizResult.js";
 
 // GET /api/admin/faculty/pending
 export async function listPendingFaculty(req, res) {
@@ -61,6 +62,45 @@ export async function updateRegistrationCode(req, res) {
   );
   if (!code) return res.status(404).json({ message: "Code not found" });
   res.json({ code });
+}
+
+// GET /api/admin/users?role=student|faculty
+// Lists students (all) or faculty (approved only — pending ones have
+// their own dedicated approve/reject flow above).
+export async function listUsers(req, res) {
+  const { role } = req.query;
+  if (!["student", "faculty"].includes(role)) {
+    return res.status(400).json({ message: "role must be student or faculty" });
+  }
+
+  const filter = role === "faculty" ? { role, isApproved: true } : { role };
+  const users = await User.find(filter)
+    .select("name email role isApproved createdAt")
+    .sort({ createdAt: -1 });
+
+  res.json({ users });
+}
+
+// DELETE /api/admin/users/:id
+// Removes a student or faculty profile. Admin accounts can never be
+// deleted through this endpoint. Deleting a student also clears their
+// quiz results so they don't linger as orphaned entries in faculty
+// result views; a faculty member's own uploaded materials/quizzes/
+// announcements are left as-is (they're bootcamp content, not tied to
+// the account existing).
+export async function deleteUser(req, res) {
+  const user = await User.findById(req.params.id);
+  if (!user) return res.status(404).json({ message: "User not found" });
+  if (user.role === "admin") {
+    return res.status(403).json({ message: "The admin account can't be deleted" });
+  }
+
+  if (user.role === "student") {
+    await QuizResult.deleteMany({ student: user._id });
+  }
+
+  await user.deleteOne();
+  res.json({ message: `${user.role === "faculty" ? "Faculty" : "Student"} profile deleted` });
 }
 
 // GET /api/admin/stats

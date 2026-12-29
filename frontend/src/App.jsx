@@ -30,6 +30,7 @@ import AdminDashboard from "./pages/admin/AdminDashboard";
 import FacultyApprovals from "./pages/admin/FacultyApprovals";
 import RegistrationCodes from "./pages/admin/RegistrationCodes";
 import AdminAnnouncements from "./pages/admin/AdminAnnouncements";
+import ManageUsers from "./pages/admin/ManageUsers";
 
 export default function App() {
   return (
@@ -88,6 +89,7 @@ export default function App() {
             path="/admin/announcements"
             element={<AdminAnnouncements />}
           />
+          <Route path="/admin/users" element={<ManageUsers />} />
         </Route>
 
         {/* Any other authenticated-only fallback could go through ProtectedRoute */}
