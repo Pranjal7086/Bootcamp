@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { getAnnouncements } from "../api/announcements";
 import { RoleBadge } from "../components/common/AnnouncementMeta";
+import { AvatarBadge } from "../components/common/AvatarCatalog";
 
 // Static — mirrors the real Spoken English session plan (see
 // backend/src/scripts/seedCourseContent.js for the full content each
@@ -239,6 +240,13 @@ export default function Home() {
                     {announcements[slide].body}
                   </p>
                   <div className="mt-3 flex flex-wrap items-center gap-2">
+                    {announcements[slide].createdBy?.role !== "admin" && (
+                      <AvatarBadge
+                        avatar={announcements[slide].createdBy?.avatar}
+                        role={announcements[slide].createdBy?.role}
+                        size="h-6 w-6"
+                      />
+                    )}
                     <RoleBadge role={announcements[slide].createdBy?.role} />
                     {announcements[slide].createdBy?.name && (
                       <span className="text-xs text-slate-400">

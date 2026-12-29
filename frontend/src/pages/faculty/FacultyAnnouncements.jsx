@@ -13,6 +13,7 @@ import {
 } from "../../api/announcements";
 import { useToast } from "../../components/common/Toast";
 import { RoleBadge, DevoteeIcon } from "../../components/common/AnnouncementMeta";
+import { AvatarBadge } from "../../components/common/AvatarCatalog";
 
 export default function FacultyAnnouncements() {
   const { showToast } = useToast();
@@ -131,6 +132,9 @@ export default function FacultyAnnouncements() {
                 </button>
               </div>
               <div className="mt-3 flex flex-wrap items-center gap-2">
+                {a.createdBy?.role !== "admin" && (
+                  <AvatarBadge avatar={a.createdBy?.avatar} role={a.createdBy?.role} size="h-6 w-6" />
+                )}
                 <RoleBadge role={a.createdBy?.role} />
                 {a.createdBy?.name && (
                   <span className="text-xs text-slate-400">

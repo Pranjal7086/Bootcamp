@@ -4,7 +4,7 @@ import Announcement from "../models/Announcement.js";
 export async function listAnnouncements(req, res) {
   const announcements = await Announcement.find()
     .sort({ createdAt: -1 })
-    .populate("createdBy", "name role");
+    .populate("createdBy", "name role avatar");
   res.json({ announcements });
 }
 
