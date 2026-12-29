@@ -7,6 +7,7 @@ import Home from "./pages/Home";
 import NotFound from "./pages/NotFound";
 
 import StudentLogin from "./pages/auth/StudentLogin";
+import ForgotPassword from "./pages/auth/ForgotPassword";
 import StudentRegister from "./pages/auth/StudentRegister";
 import FacultyLogin from "./pages/auth/FacultyLogin";
 import FacultyRegister from "./pages/auth/FacultyRegister";
@@ -46,8 +47,18 @@ export default function App() {
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<StudentLogin />} />
         <Route path="/register" element={<StudentRegister />} />
+        <Route
+          path="/forgot-password"
+          element={<ForgotPassword role="student" loginPath="/login" title="Reset Student Password" />}
+        />
         <Route path="/faculty/login" element={<FacultyLogin />} />
         <Route path="/faculty/register" element={<FacultyRegister />} />
+        <Route
+          path="/faculty/forgot-password"
+          element={
+            <ForgotPassword role="faculty" loginPath="/faculty/login" title="Reset Faculty Password" />
+          }
+        />
         <Route path="/admin/login" element={<AdminLogin />} />
 
         {/* Student */}

@@ -1,7 +1,9 @@
+import crypto from "crypto";
 import bcrypt from "bcryptjs";
 import User from "../models/User.js";
 import BootcampRegistrationCode from "../models/BootcampRegistrationCode.js";
 import { setAuthCookie, clearAuthCookie } from "../utils/token.js";
+import { sendOtpEmail } from "../config/mailer.js";
 
 function publicUser(user) {
   return {
@@ -172,6 +174,90 @@ function loginAs(role) {
 export const loginStudent = loginAs("student");
 export const loginFaculty = loginAs("faculty");
 export const loginAdmin = loginAs("admin");
+
+const OTP_TTL_MS = 10 * 60 * 1000; // 10 minutes
+const MAX_OTP_ATTEMPTS = 5;
+const GENERIC_REQUEST_MESSAGE =
+  "If an account with that email exists, a reset code has been sent.";
+
+// POST /api/auth/forgot-password/:role  (student or faculty)
+// Body: { email }
+// Always responds with the same generic message, whether or not the
+// email matches an account — so this endpoint can't be used to check
+// which emails are registered.
+function requestPasswordReset(role) {
+  return async function (req, res) {
+    const { email } = req.body;
+    if (!email) {
+      return res.status(400).json({ message: "email is required" });
+    }
+
+    const user = await User.findOne({ email: email.toLowerCase(), role });
+    if (user) {
+      const otp = crypto.randomInt(100000, 1000000).toString();
+      user.resetOtpHash = await bcrypt.hash(otp, 10);
+      user.resetOtpExpires = new Date(Date.now() + OTP_TTL_MS);
+      user.resetOtpAttempts = 0;
+      await user.save();
+
+      try {
+        await sendOtpEmail({ to: user.email, name: user.name, otp, purpose: "password reset" });
+      } catch (err) {
+        console.error("[auth] failed to send password reset email:", err.message);
+      }
+    }
+
+    res.json({ message: GENERIC_REQUEST_MESSAGE });
+  };
+}
+
+// POST /api/auth/reset-password/:role  (student or faculty)
+// Body: { email, otp, newPassword }
+function resetPasswordAs(role) {
+  return async function (req, res) {
+    const { email, otp, newPassword } = req.body;
+    if (!email || !otp || !newPassword) {
+      return res.status(400).json({ message: "email, otp and newPassword are required" });
+    }
+    if (newPassword.length < 8) {
+      return res.status(400).json({ message: "Password must be at least 8 characters" });
+    }
+
+    const user = await User.findOne({ email: email.toLowerCase(), role }).select(
+      "+resetOtpHash +resetOtpExpires +resetOtpAttempts"
+    );
+
+    const invalid = () => res.status(400).json({ message: "Invalid or expired code" });
+
+    if (!user || !user.resetOtpHash || !user.resetOtpExpires) return invalid();
+    if (user.resetOtpExpires.getTime() < Date.now()) return invalid();
+    if (user.resetOtpAttempts >= MAX_OTP_ATTEMPTS) {
+      return res
+        .status(400)
+        .json({ message: "Too many incorrect attempts. Please request a new code." });
+    }
+
+    const match = await bcrypt.compare(otp, user.resetOtpHash);
+    if (!match) {
+      user.resetOtpAttempts += 1;
+      await user.save();
+      return invalid();
+    }
+
+    user.passwordHash = await bcrypt.hash(newPassword, 10);
+    user.resetOtpHash = null;
+    user.resetOtpExpires = null;
+    user.resetOtpAttempts = 0;
+    await user.save();
+
+    res.json({ message: "Password reset successfully. You can now log in." });
+  };
+}
+
+export const requestStudentPasswordReset = requestPasswordReset("student");
+export const requestFacultyPasswordReset = requestPasswordReset("faculty");
+export const resetStudentPassword = resetPasswordAs("student");
+export const resetFacultyPassword = resetPasswordAs("faculty");
 
 // POST /api/auth/logout
 export async function logout(req, res) {

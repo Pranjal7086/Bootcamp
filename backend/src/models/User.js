@@ -55,6 +55,13 @@ const userSchema = new Schema(
         return "arjuna";
       },
     },
+
+    // Forgot-password flow (student/faculty only — see auth.controller.js).
+    // A hashed one-time code, its expiry, and a failed-attempt counter so
+    // a guessed code can't be brute-forced before it expires.
+    resetOtpHash: { type: String, select: false, default: null },
+    resetOtpExpires: { type: Date, select: false, default: null },
+    resetOtpAttempts: { type: Number, select: false, default: 0 },
   },
   { timestamps: true }
 );

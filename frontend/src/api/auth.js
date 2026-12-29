@@ -25,3 +25,9 @@ export const getCurrentUser = () => api.get("/auth/me").then((res) => res.data);
 
 export const updateAvatar = (avatar) =>
   api.patch("/auth/avatar", { avatar }).then((res) => res.data);
+
+export const requestPasswordReset = (role, email) =>
+  api.post(`/auth/forgot-password/${role}`, { email }).then((res) => res.data);
+
+export const resetPassword = (role, payload) =>
+  api.post(`/auth/reset-password/${role}`, payload).then((res) => res.data);
