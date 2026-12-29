@@ -91,7 +91,7 @@ export default function ManageUsers() {
               className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm"
             >
               <div className="flex items-center gap-3">
-                {u.role === "student" && <AvatarBadge avatar={u.avatar} size="h-9 w-9" />}
+                <AvatarBadge avatar={u.avatar} role={u.role} size="h-9 w-9" />
                 <div>
                   <p className="font-medium text-slate-800">{u.name}</p>
                   <p className="text-xs text-slate-400">{u.email}</p>

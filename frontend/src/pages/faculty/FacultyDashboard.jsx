@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import DashboardLayout from "../../components/common/DashboardLayout";
 import PageHeader from "../../components/common/PageHeader";
 import StatCard from "../../components/common/StatCard";
@@ -8,6 +9,30 @@ import ErrorMessage from "../../components/common/ErrorMessage";
 import { facultySidebarItems } from "../../components/faculty/FacultySidebarItems";
 import { useAuth } from "../../context/AuthContext";
 import { getFacultyStats } from "../../api/stats";
+import { FACULTY_AVATAR_OPTIONS, AvatarBadge } from "../../components/common/AvatarCatalog";
+
+function AvatarSummary() {
+  const { user } = useAuth();
+  const currentKey = user?.avatar || "balaram";
+
+  return (
+    <div className="mb-6 flex items-center gap-4 rounded-xl border border-slate-200 bg-white p-4">
+      <AvatarBadge avatar={currentKey} role="faculty" size="h-14 w-14" />
+      <div className="flex-1">
+        <p className="text-sm font-semibold text-slate-800">
+          {FACULTY_AVATAR_OPTIONS.find((o) => o.key === currentKey)?.label}
+        </p>
+        <p className="text-xs text-slate-400">Your personal avatar</p>
+      </div>
+      <Link
+        to="/faculty/avatar"
+        className="shrink-0 rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+      >
+        Change avatar
+      </Link>
+    </div>
+  );
+}
 
 export default function FacultyDashboard() {
   const { user } = useAuth();
@@ -28,6 +53,8 @@ export default function FacultyDashboard() {
         title={`Welcome${user?.name ? ", " + user.name.split(" ")[0] : ""}`}
         description="Overview of your bootcamp content."
       />
+
+      <AvatarSummary />
 
       {loading ? (
         <Loader />

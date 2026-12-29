@@ -26,6 +26,7 @@ import ManageQuizzes from "./pages/faculty/ManageQuizzes";
 import CreateQuiz from "./pages/faculty/CreateQuiz";
 import FacultyAnnouncements from "./pages/faculty/FacultyAnnouncements";
 import StudentResultsOverview from "./pages/faculty/StudentResultsOverview";
+import FacultyMyAvatar from "./pages/faculty/MyAvatar";
 
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import FacultyApprovals from "./pages/admin/FacultyApprovals";
@@ -74,6 +75,7 @@ export default function App() {
             path="/faculty/results"
             element={<StudentResultsOverview />}
           />
+          <Route path="/faculty/avatar" element={<FacultyMyAvatar />} />
         </Route>
 
         {/* Admin */}

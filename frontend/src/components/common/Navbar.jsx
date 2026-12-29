@@ -50,8 +50,13 @@ export default function Navbar() {
                 Dashboard
               </Link>
               <span className="flex items-center gap-2">
-                {user.role === "student" && (
-                  <AvatarBadge avatar={user.avatar} size="h-7 w-7" tone="dark" />
+                {(user.role === "student" || user.role === "faculty") && (
+                  <AvatarBadge
+                    avatar={user.avatar}
+                    role={user.role}
+                    size="h-7 w-7"
+                    tone="dark"
+                  />
                 )}
                 <span className="text-blue-300">{user.name}</span>
               </span>
@@ -132,8 +137,13 @@ export default function Navbar() {
             {user && (
               <>
                 <span className="flex items-center gap-2 px-3 py-1">
-                  {user.role === "student" && (
-                    <AvatarBadge avatar={user.avatar} size="h-7 w-7" tone="dark" />
+                  {(user.role === "student" || user.role === "faculty") && (
+                    <AvatarBadge
+                      avatar={user.avatar}
+                      role={user.role}
+                      size="h-7 w-7"
+                      tone="dark"
+                    />
                   )}
                   <span className="text-xs uppercase tracking-wide text-blue-300">
                     {user.name}

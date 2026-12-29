@@ -4,4 +4,5 @@ export const facultySidebarItems = [
   { label: "Quizzes", to: "/faculty/quizzes" },
   { label: "Announcements", to: "/faculty/announcements" },
   { label: "Student Results", to: "/faculty/results" },
+  { label: "My Avatar", to: "/faculty/avatar" },
 ];

@@ -10,28 +10,37 @@ function publicUser(user) {
     email: user.email,
     role: user.role,
     isApproved: user.isApproved,
-    avatar: user.avatar ?? "arjuna",
+    avatar: user.avatar ?? (user.role === "faculty" ? "balaram" : "arjuna"),
   };
 }
 
-// Keep this in sync with AVATAR_OPTIONS in
+// Keep these in sync with AVATAR_OPTIONS / FACULTY_AVATAR_OPTIONS in
 // frontend/src/components/common/AvatarCatalog.jsx
-const AVATAR_KEYS = [
+const STUDENT_AVATAR_KEYS = [
   "arjuna",
   "dhruva",
   "hanuman",
   "prahlad",
   "garuda",
 ];
+const FACULTY_AVATAR_KEYS = ["balaram", "drona", "bhishma", "laxman"];
 
-// PATCH /api/auth/avatar  (student only)
-// Body: { avatar: "<one of AVATAR_KEYS>" }
+// PATCH /api/auth/avatar  (student or faculty)
+// Body: { avatar: "<one of the current role's avatar keys>" }
 export async function updateAvatar(req, res) {
-  if (req.user.role !== "student") {
-    return res.status(403).json({ message: "Only students can set an avatar" });
+  const allowedKeys =
+    req.user.role === "student"
+      ? STUDENT_AVATAR_KEYS
+      : req.user.role === "faculty"
+      ? FACULTY_AVATAR_KEYS
+      : null;
+  if (!allowedKeys) {
+    return res
+      .status(403)
+      .json({ message: "Only students and faculty can set an avatar" });
   }
   const { avatar } = req.body;
-  if (!AVATAR_KEYS.includes(avatar)) {
+  if (!allowedKeys.includes(avatar)) {
     return res.status(400).json({ message: "Not a valid avatar" });
   }
   const user = await User.findByIdAndUpdate(

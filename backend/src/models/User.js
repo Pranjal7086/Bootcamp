@@ -35,10 +35,15 @@ const userSchema = new Schema(
       default: null,
     },
 
-    // Student only: a personal avatar, chosen from a fixed set of
+    // Student/faculty: a personal avatar, chosen from a fixed set of
     // devotee-inspired icons (see frontend AvatarCatalog). Stored as
-    // the icon's key, e.g. "gopa" — null until the student picks one.
-    avatar: { type: String, default: "arjuna" },
+    // the icon's key, e.g. "arjuna" (students) or "balaram" (faculty).
+    avatar: {
+      type: String,
+      default: function () {
+        return this.role === "faculty" ? "balaram" : "arjuna";
+      },
+    },
   },
   { timestamps: true }
 );
