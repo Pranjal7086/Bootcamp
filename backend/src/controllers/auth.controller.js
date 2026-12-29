@@ -22,7 +22,6 @@ const AVATAR_KEYS = [
   "hanuman",
   "prahlad",
   "garuda",
-  "abhimanyu",
 ];
 
 // PATCH /api/auth/avatar  (student only)

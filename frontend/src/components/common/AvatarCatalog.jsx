@@ -58,15 +58,6 @@ const PATHS = {
       <path d="M9 21c.4-3.1 1.5-5.2 3-5.2s2.6 2.1 3 5.2" />
     </>
   ),
-  // Abhimanyu — the young warrior of the Mahabharata, sword raised.
-  abhimanyu: (
-    <>
-      <circle cx="10.5" cy="5.2" r="1.95" />
-      <path d="M15 6.6 18.8 2.8" />
-      <path d="M17.6 2.1l1.3 1.3M18.6 1.1l1.3 1.3" />
-      <path d="M6.5 21c.5-3.3 2.6-6 5-6s3.9 1.7 4.6 4" />
-    </>
-  ),
 };
 
 export const AVATAR_OPTIONS = [
@@ -75,7 +66,6 @@ export const AVATAR_OPTIONS = [
   { key: "hanuman", label: "Hanuman" },
   { key: "prahlad", label: "Prahlad" },
   { key: "garuda", label: "Garuda" },
-  { key: "abhimanyu", label: "Abhimanyu" },
 ];
 
 export function AvatarIcon({ avatar, className = "h-5 w-5" }) {
