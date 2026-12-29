@@ -121,14 +121,15 @@ export default function Home() {
         <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-amber-400/10 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-20 -left-10 h-56 w-56 rounded-full bg-blue-400/10 blur-3xl" />
         <span className="relative rounded-full bg-amber-400/15 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-amber-300 ring-1 ring-amber-400/30">
-          Student Portal
+          Spoken English Bootcamp
         </span>
         <h1 className="relative text-3xl font-semibold text-white sm:text-4xl">
-          Bootcamp Learning Management Platform
+          Speak Fluent, Confident English
         </h1>
         <p className="relative max-w-xl text-blue-100">
-          Your digital companion for the bootcamp — study material,
-          announcements, and quizzes all in one place.
+          Your digital companion for the English Training Bootcamp — grammar,
+          pronunciation, and conversation practice, plus quizzes and
+          progress tracking, all in one place.
         </p>
         <div className="relative mt-2 flex gap-3">
           <Link
@@ -152,10 +153,10 @@ export default function Home() {
           <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-blue-900/10 blur-2xl" />
           <div className="pointer-events-none absolute -bottom-10 -left-6 h-32 w-32 rounded-full bg-amber-300/20 blur-2xl" />
           <h2 className="text-lg font-semibold text-blue-950">
-            Bootcamp Schedule
+            Bootcamp English Training Schedule
           </h2>
           <p className="mt-1 mb-7 text-sm text-slate-500">
-            What you'll learn, session by session.
+            What you'll learn to speak, session by session.
           </p>
           <ol className="relative ml-3 space-y-6 border-l-2 border-dashed border-blue-300 pl-8">
             {SCHEDULE.map((item, idx) => (
@@ -218,11 +219,12 @@ export default function Home() {
 
       <section className="mt-10 rounded-2xl border border-blue-100 bg-gradient-to-r from-blue-50 to-amber-50/40 p-6 text-center shadow-sm">
         <h2 className="text-lg font-semibold text-blue-950">
-          Faculty member?
+          English Trainer?
         </h2>
         <p className="mt-1 text-sm text-slate-600">
-          Register for a faculty account — access is granted after admin
-          approval.
+          Register for a faculty account to upload materials, publish
+          quizzes, and track student progress — access is granted after
+          admin approval.
         </p>
         <Link
           to="/faculty/register"
