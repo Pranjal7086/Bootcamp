@@ -133,9 +133,7 @@ export default function AdminAnnouncements() {
                 </button>
               </div>
               <div className="mt-3 flex flex-wrap items-center gap-2">
-                {a.createdBy?.role !== "admin" && (
-                  <AvatarBadge avatar={a.createdBy?.avatar} role={a.createdBy?.role} size="h-6 w-6" />
-                )}
+                <AvatarBadge avatar={a.createdBy?.avatar} role={a.createdBy?.role} size="h-6 w-6" />
                 <RoleBadge role={a.createdBy?.role} />
                 {a.createdBy?.name && (
                   <span className="text-xs text-slate-400">

@@ -240,13 +240,11 @@ export default function Home() {
                     {announcements[slide].body}
                   </p>
                   <div className="mt-3 flex flex-wrap items-center gap-2">
-                    {announcements[slide].createdBy?.role !== "admin" && (
-                      <AvatarBadge
-                        avatar={announcements[slide].createdBy?.avatar}
-                        role={announcements[slide].createdBy?.role}
-                        size="h-6 w-6"
-                      />
-                    )}
+                    <AvatarBadge
+                      avatar={announcements[slide].createdBy?.avatar}
+                      role={announcements[slide].createdBy?.role}
+                      size="h-6 w-6"
+                    />
                     <RoleBadge role={announcements[slide].createdBy?.role} />
                     {announcements[slide].createdBy?.name && (
                       <span className="text-xs text-slate-400">

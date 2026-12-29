@@ -41,7 +41,9 @@ const userSchema = new Schema(
     avatar: {
       type: String,
       default: function () {
-        return this.role === "faculty" ? "balaram" : "arjuna";
+        if (this.role === "faculty") return "balaram";
+        if (this.role === "admin") return "bhishma";
+        return "arjuna";
       },
     },
   },

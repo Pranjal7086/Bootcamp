@@ -10,7 +10,13 @@ function publicUser(user) {
     email: user.email,
     role: user.role,
     isApproved: user.isApproved,
-    avatar: user.avatar ?? (user.role === "faculty" ? "balaram" : "arjuna"),
+    avatar:
+      user.avatar ??
+      (user.role === "faculty"
+        ? "balaram"
+        : user.role === "admin"
+        ? "bhishma"
+        : "arjuna"),
   };
 }
 

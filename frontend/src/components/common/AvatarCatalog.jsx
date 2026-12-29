@@ -24,7 +24,8 @@ const ALL_AVATARS = [...AVATAR_OPTIONS, ...FACULTY_AVATAR_OPTIONS];
 const AVATAR_BY_KEY = Object.fromEntries(ALL_AVATARS.map((o) => [o.key, o]));
 
 export function AvatarIcon({ avatar, role = "student", className = "h-5 w-5" }) {
-  const fallbackKey = role === "faculty" ? "balaram" : "arjuna";
+  const fallbackKey =
+    role === "faculty" ? "balaram" : role === "admin" ? "bhishma" : "arjuna";
   const option = AVATAR_BY_KEY[avatar] ?? AVATAR_BY_KEY[fallbackKey];
   return (
     <img
