@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { getAnnouncements } from "../api/announcements";
-import { RoleBadge, DevoteeIcon } from "../components/common/AnnouncementMeta";
+import { RoleBadge } from "../components/common/AnnouncementMeta";
 
 // Static — mirrors the real Spoken English session plan (see
 // backend/src/scripts/seedCourseContent.js for the full content each
@@ -245,10 +245,6 @@ export default function Home() {
                         {announcements[slide].createdBy.name}
                       </span>
                     )}
-                    <span className="ml-auto inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2.5 py-0.5 text-[0.65rem] font-semibold uppercase tracking-wide text-indigo-700">
-                      <DevoteeIcon className="h-3.5 w-3.5" />
-                      For Students
-                    </span>
                   </div>
                 </div>
 
